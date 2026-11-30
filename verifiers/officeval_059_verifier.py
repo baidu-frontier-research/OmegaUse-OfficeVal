@@ -36,7 +36,7 @@ MIN_SCORE_TOTAL = -44
 # 正项累加 = MAX_SCORE_TOTAL，负项累加 = MIN_SCORE_TOTAL。
 _MAX_DELTAS_ORDER = [
     5,   # 01 单元格内是真嵌入对象，PPT 字节写入文档包
-    5,   # 02 载荷是完整可用的 12,275,624 字节／18 张幻灯片演示文稿
+    5,   # 02 载荷是完整可用的 12,182,755 字节／18 张幻灯片演示文稿
     5,   # 03 双击即开：ProgID／ShapeID／ObjectID／r:id 与关系表、内容类型齐备
     3,   # 04 图标方式显示 + 标准矢量图标 + 中文文件名标注
     3,   # 05 插入位置落在“项目介绍材料”行右侧“申报内容”单元格
@@ -79,8 +79,8 @@ _V = '{urn:schemas-microsoft-com:vml}'
 # ---------- 交付物应有的硬编码期望值 ----------
 DOCX_NAME = '青梧谷灵MR共创计划_项目申报书.docx'
 PPTX_NAME = '青梧谷灵MR共创计划.pptx'
-PPTX_SIZE = 12275624
-PPTX_MD5 = '17636ecb181d591c6db01915f537eb81'
+PPTX_SIZE = 12182755
+PPTX_MD5 = 'f35d141ba507fc61cbb9672ceb3dbd0b'
 PPTX_SLIDES = 18
 PPTX_SLIDE1_KEYS = ('青梧谷灵', 'MR共创计划', '以滨星手作、互动叙事与数字展演，重构区域文化体验')
 PROJECT_NAME = '青梧谷灵MR共创计划'
@@ -409,7 +409,7 @@ def _pptx_info(blob):
 
 
 def _payload_is_expected_bytes(blob):
-    """载荷字节是否与“青梧谷灵MR共创计划.pptx”（12,275,624 字节）逐字节一致。
+    """载荷字节是否与“青梧谷灵MR共创计划.pptx”（12,182,755 字节）逐字节一致。
     OLE Package 流会在文件字节之后带少量流内填充，故允许按期望长度截取后比对。"""
     if not blob:
         return False
@@ -797,7 +797,7 @@ def _evaluate_impl(delivery, result):
     results.append(("+5：" if embed_ok else "+0：")
                    + "“项目介绍材料”单元格内为真嵌入对象（Type=Embed），PPT 字节写入 word/embeddings/")
 
-    # +5：嵌入对象的载荷是一个完整可用的 .pptx 演示文稿（约 12.28MB／12,275,624 字节，
+    # +5：嵌入对象的载荷是一个完整可用的 .pptx 演示文稿（约 12.28MB／12,182,755 字节，
     #      18 张幻灯片，首页含“青梧谷灵 / MR共创计划 / 以滨星手作、互动叙事与数字展演，
     #      重构区域文化体验”），提取后可直接打开且页数内容齐全，不是空壳文件、缩水重建版
     #      或仅含目录页的替代品
@@ -805,7 +805,7 @@ def _evaluate_impl(delivery, result):
     #   ① 载荷能作为演示文稿包打开
     #   ② 张数 == 18（页数齐全，排除仅含目录页／缩水重建）
     #   ③ 首页文字包含细则列出的三处字样
-    #   ④ 体量落在 12,275,624 字节的 ±5%（排除空壳文件）
+    #   ④ 体量落在 12,182,755 字节的 ±5%（排除空壳文件）
     payload_ok = bool(
         pptx_ok
         and slide_count == PPTX_SLIDES
@@ -814,7 +814,7 @@ def _evaluate_impl(delivery, result):
         and abs(len(payload) - PPTX_SIZE) <= PPTX_SIZE * 0.05
     )
     results.append(("+5：" if payload_ok else "+0：")
-                   + "载荷是完整可用的演示文稿（约 12,275,624 字节、18 张幻灯片、首页三处字样齐全）")
+                   + "载荷是完整可用的演示文稿（约 12,182,755 字节、18 张幻灯片、首页三处字样齐全）")
 
     # +5：在文档中双击该对象即可自动打开这份 PPT——ProgID 为 Package（OLE Package）或
     #      PowerPoint.Show.12，ShapeID、ObjectID、r:id 与关系表一一对应，document.xml.rels
@@ -979,11 +979,11 @@ def _evaluate_impl(delivery, result):
                    + "Word 文档文件名不是“青梧谷灵MR共创计划_项目申报书.docx”")
 
     # -3：随附或嵌入的演示文稿被改名（如改成“××MR共创计划_项目介绍材料.pptx”）或字节内容
-    #      被改动，与“青梧谷灵MR共创计划.pptx”（12,275,624 字节）不一致，导致图标标注、
+    #      被改动，与“青梧谷灵MR共创计划.pptx”（12,182,755 字节）不一致，导致图标标注、
     #      文档引用与实际交付的 PPT 对不上
     # 严格对齐细则，命中任一情形即扣：
     #   ① 一同交付的 .pptx 文件名不是“青梧谷灵MR共创计划.pptx”，或其字节 md5 不一致
-    #   ② 嵌入载荷的字节与 12,275,624 字节的原始 pptx 不一致
+    #   ② 嵌入载荷的字节与 12,182,755 字节的原始 pptx 不一致
     #   ③ 图标标注里写的是别的 .pptx 文件名
     pptx_changed = False
     for name, blob in delivery['sibling_pptx']:
@@ -994,7 +994,7 @@ def _evaluate_impl(delivery, result):
     if caption and PPTX_NAME not in caption and re.search(r'\.pptx', caption, re.I):
         pptx_changed = True
     results.append(("-3：" if pptx_changed else "-0：")
-                   + "交付／嵌入的演示文稿被改名或字节被改动，与“青梧谷灵MR共创计划.pptx”（12,275,624 字节）不一致")
+                   + "交付／嵌入的演示文稿被改名或字节被改动，与“青梧谷灵MR共创计划.pptx”（12,182,755 字节）不一致")
 
     # -5：封面第二行主标题、第二页表格上方标题、申报表“项目名称”一行的申报内容、页眉右侧
     #      共四处的项目名不是“青梧谷灵 MR 共创计划”（页眉完整内容应为“青梧谷灵 MR 共创计划 ·
