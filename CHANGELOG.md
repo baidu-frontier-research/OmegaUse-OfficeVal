@@ -42,6 +42,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
   `037` reads raw `w:jc` values so `start`/`end` alignments are recognised,
   `017` tolerates a missing target page, and `088` reads footer XML directly
   from the part instead of relying on paragraph proxies.
+- Verifiers `042`, `044`, `045`, `059`, `065`, `077`, and `084` match the
+  released task instructions and input assets.
 
 
 ## [0.1.0] - 2026-07-16
