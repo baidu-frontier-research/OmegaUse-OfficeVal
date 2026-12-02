@@ -111,9 +111,9 @@ PN_OFF = (11201400, 6382512)
 
 # 三段素材 mp4 的字节数与 md5（clean / timer / gumcare，各 360×720、6 秒）
 MEDIA_BASE = {
-    "fadb23c0ec4726706b8df4edf7b32c23": ("clean", 528920),
-    "d3e26672408615b7e99e28079c30be0c": ("timer", 240828),
-    "7b0fb4c37a209e54a54f1be00620b57e": ("gumcare", 262398),
+    "b3f8e6c7c0a607d817637fcdfb8e1cec": ("clean", 528884),
+    "4ce19e0dd4d7c633ff60b13170b1a553": ("timer", 240792),
+    "6c8cce2514efe575db7f0de0cc6816ac": ("gumcare", 262362),
 }
 MEDIA_ORDER = ("clean", "timer", "gumcare")
 
@@ -925,7 +925,7 @@ def _evaluate_impl(file_path, result):
 
     # +5：三段嵌入视频与所给素材字节完全一致
     # 严格对齐细则，仅踩细则明确写出的点：①三段媒体的 md5 命中素材基线
-    # ②字节数分别为 528920 / 240828 / 262398③分辨率仍为 360×720 竖版。
+    # ②字节数分别为 528884 / 240792 / 262362③分辨率仍为 360×720 竖版。
     # 与办公软件对齐：读 ppt/media/*.mp4 原始字节 + moov/trak/tkhd 的宽高。
     ok04 = len(vids) == 3
     for v in vids:
@@ -936,8 +936,8 @@ def _evaluate_impl(file_path, result):
         elif m["dims"] is not None and m["dims"] != (360, 720):
             ok04 = False
     results.append(("+5：" if ok04 else "+0：")
-                   + "三段嵌入视频与所给素材字节完全一致（分别为 528920 字节、"
-                     "240828 字节、262398 字节），未被重新编码、未改变 360×720 竖版"
+                   + "三段嵌入视频与所给素材字节完全一致（分别为 528884 字节、"
+                     "240792 字节、262362 字节），未被重新编码、未改变 360×720 竖版"
                      "分辨率、未裁剪画面、未加模糊填充边条")
 
     # +1：三段视频自左至右依次为“清洁”“定时”“护龈”

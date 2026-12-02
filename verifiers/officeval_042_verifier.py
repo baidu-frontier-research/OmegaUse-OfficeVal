@@ -23,6 +23,7 @@ import json
 import struct
 import hashlib
 import zipfile
+from xml.etree import ElementTree
 
 from pptx import Presentation
 from PIL import Image, ImageStat
@@ -903,11 +904,13 @@ def _package_issues(zf):
     if len(app) < 1200 or b'TitlesOfParts' not in app:
         issues.append('文档应用程序属性被精简至%d字节' % len(app))
     try:
-        core = zf.read('docProps/core.xml').decode('utf8', 'ignore')
-    except Exception:
-        core = ''
-    if 'lastModifiedBy' not in core or 'dc:creator' not in core:
-        issues.append('文档属性中的作者/最后修改者信息缺失')
+        core = ElementTree.fromstring(zf.read('docProps/core.xml'))
+    except (KeyError, ElementTree.ParseError):
+        core = None
+    # The released template omits author and last-modifier identities.
+    core_tag = '{http://schemas.openxmlformats.org/package/2006/metadata/core-properties}coreProperties'
+    if core is None or core.tag != core_tag:
+        issues.append('文档核心属性部件缺失或格式无效')
     return issues
 
 

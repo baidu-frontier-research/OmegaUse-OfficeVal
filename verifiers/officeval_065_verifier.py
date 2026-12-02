@@ -105,8 +105,8 @@ SIZE_LIMIT_BYTES = 18 * 1024 * 1024
 THEME_FONT_EXPECT = "Microsoft YaHei"
 MASTER_COUNT = 2
 LAYOUT_COUNT = 3
-DOC_TITLE_EXPECT = "10乘两位数、整十数乘整十数的口算教学课件"
-DOC_SUBJECT_EXPECT = "小学数学口算教学课件"
+# The released deck has a valid core-properties part with no title, subject or creator.
+CORE_METADATA_EXPECT = ("", "", "")
 NOTE_PREFIX = "课堂备注："
 NOTE_LEN_RANGE = (40, 90)
 BANNED_WORDS = ("同步", "双转盘", "示例", "demo", "水印", "模板", "参考图")
@@ -1398,18 +1398,12 @@ def _evaluate_impl(file_path, result):
 
         # 45 −1 文档属性（标题、主题、作者）不得被清空或改错
         core = _xml(z, "docProps/core.xml")
-        title = subject = creator = ""
-        if core is not None:
-            for tag, ns_key in (("title", "dc"), ("subject", "dc"), ("creator", "dc")):
-                node = core.find("%s:%s" % (ns_key, tag), NS)
-                val = (node.text or "").strip() if node is not None else ""
-                if tag == "title":
-                    title = val
-                elif tag == "subject":
-                    subject = val
-                else:
-                    creator = val
-        bad = (title != DOC_TITLE_EXPECT or subject != DOC_SUBJECT_EXPECT or not creator)
+        core_ok = core is not None and core.tag == "{%s}coreProperties" % NS["cp"]
+        fields = ("title", "subject", "creator")
+        bad = not core_ok or tuple(
+            (core.findtext("dc:" + field, default="", namespaces=NS) or "").strip()
+            for field in fields
+        ) != CORE_METADATA_EXPECT
         results.append(("−1：文档属性里的标题、主题或作者被清空或改错了"
                         if bad else "−0：文档属性里的标题、主题或作者被清空或改错了"))
 
