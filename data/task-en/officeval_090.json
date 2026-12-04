@@ -1,6 +1,6 @@
 {
   "id": "officeval_090",
-  "instruction": "Extract the total weight sums and concrete volume data from all individual worksheets into the Summary worksheet.",
+  "instruction": "Extract the total weight sums and concrete volume data from all individual worksheets into the “汇总” (Summary) worksheet.",
   "operation_intent": "Extract",
   "domain": "Engineering & Technology",
   "human_labor_time": 30,

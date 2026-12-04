@@ -3,18 +3,43 @@
   "instruction": "Modify the PPT according to the requirements shown in the image. Do not add, delete, or alter any content in the original PPT.",
   "rubrics": {
     "dim1": [
-      "The deliverable is in .pptx format and can be opened, edited, and presented normally."
+      "Deliver 1 PowerPoint presentation (.pptx) that opens normally; if damage prevents opening, the total completion score is immediately 0."
     ],
     "dim2": [
-      "+3: Standardize the fonts on Slide 1: set all text inside the icons and all icon content in the document to SimSun, Chinese font size No. 6, while keeping the colors black and dark gray.",
-      "+3: Standardize the fonts on Slide 2: set all text inside the icons and all icon content in the document to SimSun, Chinese font size No. 6, while keeping the colors black and dark gray.",
-      "+1: The width of the outer flowchart box containing \"1. Patterns of Child Development and Learning Characteristics  2. Competency Goals and Educational Requirements of the Curriculum Standards\" must be changed to no more than 8 cm.",
-      "+1: The width of the outer flowchart box containing \"Intelligent Technology Supporting Differentiated Learning for Primary School Students\" must be changed to no more than 8 cm.",
-      "-5: The overall flowchart must not be smaller than 20 cm.",
-      "-3: The width of any flowchart box other than \"1. Patterns of Child Development and Learning Characteristics  2. Competency Goals and Educational Requirements of the Curriculum Standards\" and \"Intelligent Technology Supporting Differentiated Learning for Primary School Students\" exceeds 8 cm.",
-      "-3: In any 3 or more flowchart boxes, the text extends outside the box or is obscured by the box outline.",
-      "-3: Any 3 or more connector lines are disconnected.",
-      "-3: Any one of the following levels is missing: Goal Layer, Core Layer, Foundation Layer, Mechanism Layer, Implementation Layer, or Operating Logic."
+      "+5: All text inside shapes and text boxes on slide 1 (\"目标层\", \"核心层\", \"基础层\", \"价值引领根本目标\", \"个性学习落地\", \"学习者整体成长\", \"育德\", \"成才\", \"定目标\", \"划边界\", \"立规范\", \"价值涵养\", \"智慧启发\", \"品格践行\", \"知识奠基\", \"能力提升\", \"素养生成\", \"教育学视角\", \"技术学支撑\", \"心理发展理论\", and all \"1.…2.…\" items) uses size No. 6 (6 pt, sz=600), without omissions.",
+      "+5: All text inside shapes and text boxes on slide 2 (\"机制层\", \"实施层\", \"目标层\", \"联动贯通\", \"智能技术支持小学生差异化学习\", \"持续推进\", \"教师统筹审核\", \"智能工具协助\", \"家校联动支持\", \"发展规律匹配\", \"持续复盘改进\", \"学情识别\", \"内容匹配\", \"路径调整\", \"反馈评价\", \"循环改进\", the 15 small vertical boxes from \"信息汇集\" to \"规则完善\", text in the 5 outcome boxes, \"运行逻辑\", and \"规范内容\") uses size No. 6 (6 pt, sz=600), without omissions.",
+      "+3: The Chinese font of \"教育学视角\", \"技术学支撑\", and \"心理发展理论\" on slide 1 is changed to 宋体, retaining no 楷体 or other Chinese fonts.",
+      "+5: The rounded rectangle containing \"1.儿童成长规律与学习特征 2.课程标准素养目标与育人要求\" on slide 1 is narrowed from 18.89 cm to no more than 8 cm.",
+      "+3: The rounded rectangle containing \"智能技术支持小学生差异化学习\" on slide 2 is narrowed from 10.87 cm to no more than 8 cm.",
+      "+3: The shapes/text boxes containing \"1.儿童认知发展理论 2.自主学习支持理论\", \"1.差异化教学思想 2.支架式成长理论\", and \"1.智能协作理论 2.生成技术应用理论\" on slide 1 are narrowed from 11.60 cm, 10.05 cm, and 9.60 cm respectively to no more than 8 cm each.",
+      "+3: Narrowed shapes remain horizontally centered within their dashed frames, background rectangles, or horizontal rows, do not extend beyond their containing frames, and do not overlap neighboring arrows/shapes to the left or right (no credit if no shape has been narrowed).",
+      "-5: The overall diagram coverage fails to extend on slide 1 horizontally from left 3.34 cm to 30.56 cm (approximately 27.2 cm wide) and vertically from top 1.94 cm to 16.72 cm (approximately 14.8 cm high), and on slide 2 horizontally from left 2.34 cm to 31.87 cm (approximately 29.5 cm wide) and vertically from top 1.38 cm to 14.59 cm, leaving large blank areas around the slides.",
+      "-1: The three slide-1 rounded rectangles \"目标层\", \"核心层\", and \"基础层\" fail to be 3.53 cm wide and 1.28 cm high, all at left 3.34 cm, with tops 1.94 cm, 9.43 cm, and 15.14 cm respectively.",
+      "-1: The three slide-1 rectangles \"价值引领根本目标\", \"个性学习落地\", and \"学习者整体成长\" fail to be 1.28 cm high and respectively 5.34 cm, 5.34 cm, and 4.71 cm wide, arranged in one upper horizontal row (top 1.94–2.00 cm) at left 8.02 cm, 16.71 cm, and 25.83 cm.",
+      "-3: Slide 1's pyramid structure fails to have an outer isosceles triangle 11.60 cm wide × 9.40 cm high (left 13.55 cm, top 4.77 cm), and three inner small isosceles triangles 4.80 cm wide × 3.90 cm high (left 13.55 cm, 20.33 cm, and 16.91 cm respectively).",
+      "-3: The six slide-1 rectangles \"价值涵养\", \"智慧启发\", \"品格践行\", \"知识奠基\", \"能力提升\", and \"素养生成\" fail to be 3.84 cm wide × 0.90 cm high (last row 0.89 cm), with the left three left-aligned at 8.93 cm and the right three at 25.84 cm, their tops respectively 8.71 cm, 9.80 cm, and 10.89 cm.",
+      "-3: The five slide-1 text boxes \"育德\", \"定目标\", \"划边界\", \"立规范\", and \"成才\" fail to have widths 2.58 cm, 2.58 cm, 2.71 cm, 5.34 cm, and 2.58 cm and left positions 9.53 cm, 16.68 cm, 19.26 cm, 16.68 cm, and 26.75 cm respectively.",
+      "-1: Slide 1's \"教育学视角\" and \"技术学支撑\" text boxes fail to be 2.99 cm wide × 2.10 cm high (left 14.48 cm and 21.23 cm respectively, top 5.02 cm); the \"心理发展理论\" box fails to be 2.99 cm wide × 1.62 cm high (left 17.83 cm, top 10.54 cm).",
+      "-1: The left and right content-background rectangles on slide 1 fail to be 4.24 cm wide × 3.61 cm high (left 8.72 cm and 25.63 cm respectively, top 8.42 cm).",
+      "-1: Slide 1's bottom dashed-border rectangle fails to be 22.54 cm wide × 1.79 cm high at left 8.02 cm, top 14.92 cm.",
+      "-3: Slide 1's auxiliary graphics fail to retain their dimensions/spans: two freeform polygons 6.54 cm wide × 6.17 cm high; three right arrows 0.78 cm wide × 0.65 cm high, left-aligned at 7.11 cm; plus-sign shape 1.07 cm wide × 1.14 cm high; two top horizontal arrows of lengths 3.41 cm and 3.78 cm; two diagonal arrows spanning approximately 5.03 cm and 5.21 cm; two upper vertical connectors approximately 3.44 cm and 3.29 cm long; and two lower vertical connectors approximately 2.08 cm and 2.16 cm long.",
+      "-1: Slide 2's three vertical rounded rectangles \"机制层\", \"实施层\", and \"目标层\" fail to be 0.80 cm wide with respective heights 2.83 cm, 2.71 cm, and 2.78 cm, all at left 2.34 cm.",
+      "-1: Slide 2's \"联动贯通\" and \"持续推进\" rectangles fail to be 4.28 cm wide × 1.07 cm high, at left 6.56 cm and 25.64 cm respectively and top 1.38 cm.",
+      "-3: Slide 2's five rounded rectangles \"教师统筹审核\", \"智能工具协助\", \"家校联动支持\", \"发展规律匹配\", and \"持续复盘改进\" fail to be 0.90 cm high with respective widths 4.97 cm, 4.28 cm, 4.82 cm, 3.73 cm, and 3.79 cm, evenly arranged on one horizontal row at top 3.59 cm with left positions 5.66 cm, 11.09 cm, 15.85 cm, 21.19 cm, and 25.73 cm.",
+      "-3: Slide 2's five rounded rectangles \"学情识别\", \"内容匹配\", \"路径调整\", \"反馈评价\", and \"循环改进\" fail to be 2.80 cm wide × 1.01 cm high, at left 5.66 cm, 11.17 cm, 16.68 cm, 22.12 cm, and 27.68 cm respectively.",
+      "-5: Slide 2's 15 vertical rounded rectangles \"信息汇集\", \"综合分析\", \"教师确认\", \"特征匹配\", \"资源生成\", \"教师审看\", \"层级安排\", \"及时调整\", \"人工修订\", \"多维评价\", \"鼓励反馈\", \"家校互通\", \"状态更新\", \"策略调整\", and \"规则完善\" fail to be 0.80 cm wide × 2.40 cm high with all four characters fully displayed in one vertical column.",
+      "-3: Slide 2's five rounded rectangles \"准确把握差异，降低判断偏差；\", \"形成匹配资源，守住内容规范；\", \"对接成长区间，促进逐级提升；\", \"汇聚支持力量，维护学习信心；\", and \"不断优化流程，回应成长需要。\" fail to be 5.15 cm wide × 2.00 cm high with each box's text fully displayed on two lines.",
+      "-1: Slide 2's three large rectangular frames fail to measure 26.77 cm wide × 5.70 cm high, 27.74 cm wide × 8.12 cm high, and 27.75 cm wide × 2.79 cm high respectively.",
+      "-3: Slide 2's auxiliary graphics fail to retain their dimensions/spans: left brace 0.70 cm wide × 22.39 cm high at left 17.90 cm; \"运行逻辑\" text box width 2.91 cm; \"规范内容\" text box width 1.58 cm; three left arrows comprising two 1.30 cm wide × 0.70 cm high and one 0.70 cm wide × 1.20 cm high; elbow connector height 2.73 cm; vertical arrow height 1.40 cm; short vertical connector height approximately 0.61 cm; horizontal arrow lengths 2.61–2.71 cm; and hierarchy-introduction arrow length 0.98 cm.",
+      "-3: Shapes fail to retain their existing fill/line settings (large bottom rectangle: no fill and black dashed border; rounded hierarchy labels: light-gray fill; pyramid isosceles triangles: no fill and black solid borders; connectors: black solid lines with unchanged arrowhead types), with unnecessary changes to colors, line styles, shape types, etc.",
+      "-1: Apart from \"教育学视角\", \"技术学支撑\", and \"心理发展理论\", the other text on slide 1 fails to use 宋体 as its Chinese (East Asian) font, introducing unnecessary substitutions of other Chinese fonts.",
+      "-1: All text on slide 2 fails to use 宋体 as its Chinese (East Asian) font, introducing unnecessary substitutions of other Chinese fonts.",
+      "-1: Numbers and Western characters in the text (such as item prefixes \"1.\" and \"2.\") fail to use 宋体, introducing unnecessary substitutions of Times New Roman, Arial, Calibri, or other Western fonts.",
+      "-5: Text fails to remain fully displayed inside its shapes at 6 pt: it overflows any shape boundary, is clipped by borders, or wraps into more lines than the shape's height can display; alternatively, border widths are disproportionate to shape dimensions, turning shapes into solid-looking blocks or squeezing/covering text.",
+      "-5: The two slides fail to retain all 123 graphic objects (45 on slide 1 and 78 on slide 2) and all text verbatim, with text deletion/rewriting or object-count changes (text includes \"1.\" / \"2.\" numbering, commas, semicolons, full stops, and spaces between items).",
+      "-1: The document fails to have 2 slides in the order of the three-layer educational structure diagram on slide 1 and the mechanism/implementation/goal-layer flowchart on slide 2, with slide dimensions 33.867 cm wide × 19.05 cm high (16:9 widescreen); or text is added, removed, or changed in either notes page.",
+      "-1: The bottom dashed-border rectangle on slide 1 (22.54 cm wide × 1.79 cm high) fails to contain no text, with extraneous characters appearing inside.",
+      "-1: The four slide-1 text elements \"1.儿童认知发展理论 2.自主学习支持理论\", \"1.差异化教学思想 2.支架式成长理论\", \"1.智能协作理论 2.生成技术应用理论\", and \"1.儿童成长规律与学习特征 2.课程标准素养目标与育人要求\" fail to use regular (nonbold) type."
     ]
   }
 }

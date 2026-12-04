@@ -1,6 +1,6 @@
 {
   "id": "officeval_018",
-  "instruction": "Modify the “Public Notice Study Room Operations Plan” report in accordance with the formatting requirements, including the font, font size, paragraph formatting, and number formatting. In addition, captions must be added to all figures and tables; the formatting requirements are also provided in the document.",
+  "instruction": "Modify the “Public Reading Room Operations Plan” report in accordance with the formatting requirements, including the font, font size, paragraph formatting, and number formatting. In addition, captions must be added to all figures and tables; the formatting requirements are also provided in the document.",
   "operation_intent": "Reformat",
   "domain": "Business Operations",
   "human_labor_time": 251,
@@ -12,8 +12,8 @@
       "dest": "公共书房运营规划书.docx"
     },
     {
-      "url": "https://huggingface.co/datasets/baidu-frontier-research/OmegaUse-OfficeVal/resolve/main/task_files/officeval_018/报告排版格式要求.docx",
-      "dest": "报告排版格式要求.docx"
+      "url": "https://huggingface.co/datasets/baidu-frontier-research/OmegaUse-OfficeVal/resolve/main/task_files/officeval_018/报告排版格式要求.doc",
+      "dest": "报告排版格式要求.doc"
     }
   ]
 }

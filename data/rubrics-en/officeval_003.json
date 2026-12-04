@@ -3,17 +3,23 @@
   "instruction": "Modify the provided document. Place every line of text below “Meeting Content” inside the table and add a horizontal line beneath it, using the same horizontal-line style as shown in the image. Then delete the blank lines that contain no text, and keep all other formatting unchanged.",
   "rubrics": {
     "dim1": [
-      "The delivered file has a .doc or .docx extension; the file opens properly"
+      "Deliver 1 Word document (.docx) that opens normally."
     ],
     "dim2": [
-      "+5: There are no blank rows in the document table",
-      "+5: Every line of text in the document table has a horizontal line below it; each horizontal line is the same length as the table’s top border; the lines are black, thin, and solid",
-      "+5: For all horizontal lines in the document table, the distances between adjacent horizontal lines are nearly equal, with an error of only 0.15cm allowed",
-      "-5: An image or a non-editable part appears in the document",
-      "-5: The top of the document’s first page fails to satisfy any one of the following: the document title is “Department Coordination Meeting”; the chair is Xu Chengbai; the location is the conference room on the second floor of the Comprehensive Building",
-      "-1: The first line below “Meeting Content:” is indented",
-      "-1: The text “Hou Jinglan: The progress in rectifying two key on-site matters from last month is as follows: ‘text content’” does not appear in the document",
-      "-1: The text between “Several operational deviations occurred in February; the details are as follows:” and “IV. Discussion of Follow-up Matters” is indented"
+      "+5: Horizontal lines have been added to every table row, covering the entire table row by row without omissions or rows missing lines.",
+      "+3: Each row has upper and lower thin solid horizontal lines (single lines, dark gray-black approximately #231F20, approximately 0.25 points / sz=2), consistently throughout the table, with no left or right vertical borders.",
+      "+5: Every displayed text line below \"会议内容\" corresponds to one table row, one line per cell; multiple lines or whole paragraphs are not merged into one cell, and one line is not split across multiple cells.",
+      "+3: All text-free blank rows in the \"会议内容\" area, including empty table rows and paragraphs, have been removed with no blank rows left.",
+      "+3: Each body-text line in \"会议内容\" cells retains its original font, size, and alignment, and all cells remain vertically centered. Most body text is 宋体 10.5 points, but several lines including \"许承柏：请各位成员发表意见？\" originally use 微软雅黑 10.5 points, and the three agenda lines \"5、北苑营业点生产用水及排水设施维护事项\", \"6、北苑货区检测设备维修\", and \"7、北苑货区车辆雨棚整修\" use 微软雅黑 10 points. Most lines originally were not justified. Preserve all these differences; do not standardize them to 宋体 10.5 points or justified alignment.",
+      "+1: Retain the \"会议内容 :\" label line above the table.",
+      "+1: The heading \"部门协调会\" remains 微软雅黑, 20.5 points, centered, with both its text and formatting unchanged.",
+      "+1: The three header rows (time / chair / recorder; location / expected attendees / actual attendees; other attendees) remain 微软雅黑, 9.5 points, with unchanged text and formatting.",
+      "+1: The table width matches the body-text area and retains a single column; paper size and margins are unchanged.",
+      "-5: Not all body text below \"会议内容 :\" is placed completely in the table; text is missing or whole paragraphs are truncated. Preserve headings \"一\" through \"四\", agenda items 1 through 8, every speaking record, and endings including \"最终意见\" and \"散会\". The original body already sits in a table, so this earns no positive points and is penalized only when content is actually lost.",
+      "-3: Body text in \"会议内容\" is altered by adding, deleting, or changing words or characters, or tampering with numbers, dates, personal names, or agenda numbers, making it inconsistent with the meeting record.",
+      "-3: Unrequested extra structures such as tables or text boxes are added and disrupt the layout.",
+      "-1: Unrequested decorations such as shading, color, highlighting, or underlining are added to text.",
+      "-1: Unrequested headers, footers, watermarks, comments, extra headings, or explanatory text are added."
     ]
   }
 }

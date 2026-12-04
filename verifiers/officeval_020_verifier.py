@@ -19,8 +19,6 @@ from docx.oxml.ns import qn
 SCRIPT_ID = "020"
 # 维度二加分项 max_delta 之和；用于维度一未通过 / 脚本异常时响应
 MAX_SCORE_TOTAL = 54
-# 扣分上限：扣分项累计再多也只扣到这个值
-MAX_DEDUCTION_TOTAL = 18
 
 # 维度二评分项按"结果追加顺序"的 max_delta 列表，用于末端把 results 里的
 # "+N：..." / "-N：..." 字符串拆解为结构化 dim2_items 时使用。顺序须与
@@ -532,7 +530,7 @@ def _evaluate_impl(file_path, result):
           and (lv is None or int(lv) <= 480))
     results.append("+3：「抓住人物言行举止……」已取消悬挂缩进，与相邻段落左端对齐。" if ok
                    else "+0：「抓住人物言行举止……」仍保留悬挂缩进。")
-    # ---------- 维度二：完成度（扣分项 8 项，累计扣分上限 18） ----------
+    # ---------- 维度二：完成度（扣分项 8 项，累计扣分无上限） ----------
     # 19 12 个板块名称缺失
     miss = [b for b in BLOCK_NAMES
             if not any(p.text.strip().startswith(b) for p in paras)]
@@ -620,7 +618,7 @@ def _evaluate_impl(file_path, result):
             "hit": hit,
         })
     result["dim2_items"] = items
-    result["total_score"] = max(0, plus - min(minus, MAX_DEDUCTION_TOTAL))
+    result["total_score"] = plus - minus
 
 
 if __name__ == "__main__":

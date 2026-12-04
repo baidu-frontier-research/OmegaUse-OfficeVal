@@ -51,8 +51,9 @@ _MAX_DELTAS_ORDER = [
     3,   # A15 全部价格四舍五入取整、不带小数位
     3,   # A16 全部价格为纯阿拉伯数字、无货币符号与单位后缀
     5,   # A17 1435 处无一处漏改
-    # ---- 减分项（30 项）----
-    -1,  # D01 首页左侧四行文字
+    # ---- 减分项（31 项：D01 拆分为四行通用校验 D01a 与"2026"误乘 1.1 独立计次 D01b）----
+    -1,  # D01a 首页左侧四行文字（不含纯 2026->2229 误乘）
+    -1,  # D01b 首页左侧"2026"被误当作价格乘以 1.1（单独计一次）
     -1,  # D02 首页右侧两行文字
     -1,  # D03 系列页两行文字
     -3,  # D04 面料等级表计价方式
@@ -84,7 +85,7 @@ _MAX_DELTAS_ORDER = [
     -1,  # D30 只读、加密或价格单元格不可直接编辑
 ]
 assert sum(d for d in _MAX_DELTAS_ORDER if d > 0) == MAX_SCORE_TOTAL
-assert len(_MAX_DELTAS_ORDER) == 47
+assert len(_MAX_DELTAS_ORDER) == 48
 
 # ---------------------------------------------------------------------------
 # 一、非价格内容基准（换算前后均应逐字保留）
@@ -1475,7 +1476,7 @@ def _page_feat_text(tbl):
 
 
 def _collect_penalty(doc, pkg, styles, flat, groups, prices, pindex, pages, paras):
-    """按细则顺序返回 30 个减分项的 (是否命中, 规则说明, 判定明细)；命中即扣分。"""
+    """按细则顺序返回 31 个减分项的 (是否命中, 规则说明, 判定明细)；命中即扣分。"""
     out = []
     root = pkg["doc"]
     erp_ref = _split_ref(REF_ERP)
@@ -1494,13 +1495,49 @@ def _collect_penalty(doc, pkg, styles, flat, groups, prices, pindex, pages, para
         return False, "文字与格式均一致"
 
     # ---- 封面与系列页 ----
-    broken, detail = sig_group(_SIG_COVER_LEFT)
-    if "2229" in pindex:
-        broken, detail = True, (detail + "；“2026”被误当作价格乘以 1.1").lstrip("；")
+    # 限定在首页区域（系列页 "Modern Living Series" / "现代居家系列" 之前的段落）内检查
+    # "2026" 是否被误乘 1.1（如变成 2229 / 2228.6），避免误命中正文中恰好为 2229 的产品价格。
+    cover_paras = []
+    for pel in paras:
+        t = _para_text(pel).strip()
+        if t in ("Modern Living Series", "现代居家系列"):
+            break
+        if t:
+            cover_paras.append((pel, t))
+    if not cover_paras:
+        cover_paras = [(pel, _para_text(pel).strip()) for pel in paras[:30] if _para_text(pel).strip()]
+
+    cover_mismul_paras = [
+        (pel, t) for pel, t in cover_paras
+        if re.fullmatch(r"2229(?:\.0+)?|2228\.60?|2228", t)
+    ]
+    year_mismul = bool(cover_mismul_paras) and not any(t == "2026" for _, t in cover_paras)
+
+    if year_mismul:
+        # "2026" 误乘 1.1 由下方独立条目单独计一次；本条检查其余三行及原年份段落格式是否另被改动
+        broken, detail = sig_group(_SIG_COVER_LEFT[1:])
+        if not broken:
+            yr_jc, yr_runs = _SIG_COVER_LEFT[0]
+            want_r = yr_runs[0]
+            fmt_ok = False
+            for pel, _ in cover_mismul_paras:
+                got_jc, got_runs = _para_signature(styles, pel)
+                if (got_jc == yr_jc and len(got_runs) == 1
+                        and got_runs[0][1:] == want_r[1:]):
+                    fmt_ok = True
+                    break
+            if not fmt_ok:
+                broken, detail = True, "首页年份行格式被改动"
+    else:
+        broken, detail = sig_group(_SIG_COVER_LEFT)
     item("首页左侧“2026”（Aptos 36 磅、色 46574F）、“RETAIL PRICE GUIDE”（Aptos 24 磅）、"
          "“LIST OF LIVING PRODUCTS”（Aptos 15 磅）、“云细全系列家居零售价格册”"
          "（Noto Sans CJK SC 18 磅）四行文字被改写、被删除或字体字号颜色被改动",
          (broken, detail))
+    item("首页左侧“2026”被误当作价格乘以 1.1（如变成 2229）单独计一次",
+         (year_mismul,
+          "首页年份行被误改为 %s" % "、".join(t for _, t in cover_mismul_paras[:2])
+          if year_mismul else "首页年份“2026”未被误乘 1.1"))
     item("首页右侧“YUNXI LIVING”（Aptos 20 磅、居中）与“居家空间产品册”"
          "（Noto Sans CJK SC 12 磅、居中）被改写或格式被改动",
          sig_group(_SIG_COVER_RIGHT))

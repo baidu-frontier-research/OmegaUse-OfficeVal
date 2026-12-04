@@ -1,6 +1,6 @@
 {
   "id": "officeval_078",
-  "instruction": "Please insert the \"CRM_pipeline_restyled_reordered\" file as a hyperlink in the blank area on the right side of slide 8 of the \"Regional Collaboration Report\" file.",
+  "instruction": "Please insert the \"CRM_pipeline_restyled_reordered.xlsx\" file as a hyperlink in the blank area on the right side of slide 8 of the \"区域协同汇报.pptx\" file.",
   "operation_intent": "Other",
   "domain": "Business Operations",
   "human_labor_time": 23,

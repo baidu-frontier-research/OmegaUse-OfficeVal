@@ -1,26 +1,46 @@
 {
   "id": "officeval_019",
-  "instruction": "Add a cover page to the exam paper (refer to the images for the specific layout); center the main title in the exam paper and set it in SimHei, Size No. 3. Set Chinese body text in SimSun, Small No. 4, and English text and Arabic numerals in Times New Roman, Small No. 4. Also add page numbers to the exam paper in the format “Chemistry Exam Paper Page x of x”; no page number is required on the cover page. Modify all other formatting according to the template document.",
+  "instruction": "Add a cover page to the exam paper (refer to the images for the specific layout); center the main title in the exam paper and set it in SimHei, Size No. 3. Set Chinese body text in SimSun, Small No. 4, and English text and Arabic numerals in Times New Roman, Small No. 4. Also add page numbers to the exam paper in the format “化学试题 第x页 共x页”; no page number is required on the cover page. Modify all other formatting according to the template document.",
   "rubrics": {
     "dim1": [
-      "The deliverable is a Microsoft Word file in .docx format that opens successfully.",
-      "The delivered document contains 7-10 pages."
+      "The deliverable is 1 Word document (.docx) that opens normally."
     ],
     "dim2": [
-      "+3: The exam paper uses A4 paper, with the margins set to 2.5 centimeters at the top, 2.5 centimeters at the bottom, 2.5 centimeters on the left, and 2.5 centimeters on the right.",
-      "+1: Page 1 is the cover page, and the two headings “Instructions” and “Part I Multiple-Choice Questions” appear on page 2.",
-      "+3: Every page except the cover page has a page number in the footer, in a format such as “Chemistry Exam Paper Page 1 of 5,” and it is centered.",
-      "+3: The middle of the cover page contains the vertical title “Junior High School Chemistry Mock Examination,” with “Junior/High/School/Chemistry/Mock/Examination” arranged from top to bottom, each segment on a separate line.",
-      "+3: The vertical cover title “Junior High School Chemistry Mock Examination” is set in either non-bold SimHei or bold SimSun, with a font size ranging from Size No. 2 to Small No. 3; it is located within the top two-thirds of the page and horizontally centered.",
-      "+3: The lower half of the cover page contains the following four text labels in order: “Submitting Organization:”, “Subject:”, “Question Writer:”, and “Question Writer’s Contact Number:”. Each label is on a separate line, forming four fields.",
-      "+3: On the cover page, each of the four text labels “Submitting Organization:”, “Subject:”, “Question Writer:”, and “Question Writer’s Contact Number:” has a horizontal line to its right, separated from the label by 1-4 spaces. Each line is a black or dark-colored thin solid line, approximately 5-8 centimeters long, and the right ends of all four lines are aligned.",
-      "+3: For all text on the cover page other than the title, Chinese text is set in SimSun, Small No. 4, while English text and Arabic numerals are set in Times New Roman, Small No. 4.",
-      "+1: The title “Junior High School Chemistry Mock Examination” appears on page 2 and is set in non-bold SimHei, Size No. 3.",
-      "+1: The title “Junior High School Chemistry Mock Examination” on page 2 is centered and uses 1.5 line spacing.",
-      "+5: From page 2 through the final page, all text other than the title uses SimSun, Small No. 4, consistently for Chinese text; this applies to question stems, instructions, text in the score table, question directions, and subjective-question text. English text and numerals are set in Times New Roman, Small No. 4.",
-      "+3: From page 2 through the final page, all headings other than the main title “Junior High School Chemistry Mock Examination” are set in non-bold SimHei, Small No. 3.",
-      "-3: The horizontal lines below the solution process meet any one of the following conditions: the total number of lines is not 6; their lengths are not between 15-17 centimeters; the lines are not all the same length.",
-      "-5: A page in the exam paper contains blank space greater than or equal to 1/3 of the page."
+      "+5: The first page is a standalone cover. Cover content occupies its own page, and the examination body starts on a new page using a section break or page break; the cover and examination body are not mixed on the same page.",
+      "+5: The cover's main title uses true vertical text in a single top-to-bottom column, implemented with a vertical text box or a vertical-text property such as vert=\"eaVert\" / layout-flow:vertical-ideographic, rather than simulated vertical text made by inserting a line break after every character.",
+      "+1: The cover's main title is bold, at least 18 points (小二 or larger), and horizontally centered on the cover page, with compact character spacing and no large gaps.",
+      "+1: The cover includes all four fill-in fields \"报送单位\", \"学科\", \"命题人\", and \"命题人联系电话\". No credit if any is missing.",
+      "+5: Each of the four cover fields is followed by a writable blank line at least 5cm long, created with underline formatting—w:u underlining or a tab leader—rather than a sequence of typed underscore characters.",
+      "+1: The four cover fields are arranged one below another in the lower half of the page, with their left ends aligned, at approximately 3–4cm / 1700–2600 twips of left indentation.",
+      "+1: The examination title \"初中化学模拟试题\" uses 黑体 (eastAsia=黑体), 三号 (16 points, w:sz=32), and centered alignment.",
+      "+5: All Chinese characters in the examination body use 宋体, 小四 (12 points, w:sz=24), covering instructions, question stems, multiple-choice options, fill-in and short-answer questions, experimental-inquiry questions, calculation questions, and text inside tables.",
+      "+3: English letters and Arabic numerals in the examination body use Times New Roman, 小四 (12 points); the body text's ascii/hAnsi fonts are Times New Roman.",
+      "+1: Footer page-number text uses the format \"化学试题 第x页 共x页\", containing the \"化学试题\" prefix and both the \"第…页\" and \"共…页\" parts.",
+      "+3: The current page number is generated automatically by a PAGE field, visible as PAGE when field codes are displayed, rather than manually typed fixed numbers on individual pages.",
+      "+3: The total in \"共x页\" equals the actual number of examination-body pages; on the last page, the values in \"第x页\" and \"共x页\" are identical.",
+      "+5: The cover displays no page number: it is a separate section without a linked footer, or its footer content is empty.",
+      "+3: The first page of the examination body starts at \"第1页\", with w:pgNumType w:start=\"1\" in the body section; the cover is not included in the page numbering.",
+      "+1: Footer page numbers are horizontally centered on the page and use 9–12-point text (小五 through 小四), with 宋体 for Chinese and Times New Roman for numbers.",
+      "+5: Paper is portrait A4, 20.9–21.1cm×29.6–29.8cm / 11906×16838 twips, with all four margins 2.5cm (1417±60 twips).",
+      "+3: Examination-body paragraphs have 0 lines of spacing between paragraphs and 1.5 line spacing: w:spacing w:before=\"0\" w:after=\"0\", with w:line=\"360\" and w:lineRule=\"auto\".",
+      "-3: Text in the second row of question 25's table does not match \"用于食品包装袋内作保护气\", for example if changed to \"做保护气\".",
+      "-3: The document's 6 diagrams are not all retained under their corresponding questions: figure 1, common laboratory apparatus, below question 5; figure 6 at question 24; figure 2 at question 27; figure 3 at question 28; figure 4, microscopic particle models, at question 29; and figure 5, solubility curves, at question 30. Missing diagrams, movement to other questions, or duplicate insertions trigger the penalty.",
+      "-3: The diagrams \"图2 过滤装置示意图\" at question 27, \"图3 实验室制取并收集氧气装置示意图\" at question 28, or \"图5 两种固体物质的溶解度曲线\" at question 30 are not scaled proportionally. Their width-to-height ratios should be approximately 1.96:1, 2.00:1, and 1.61:1 respectively; horizontal stretching or vertical flattening triggers the penalty.",
+      "-1: Question 27's filtration-apparatus diagram does not occupy its own centered paragraph, instead sharing the same paragraph as the question 27 stem.",
+      "-3: An examination-body page has a continuous blank area more than 5cm high at the bottom because a diagram and its surrounding text have been pushed together onto the next page.",
+      "-3: The 6 answer lines below \"解题过程\" in question 31 do not each fit fully on a single line, instead wrapping and leaving a few isolated underscore characters on the next line.",
+      "-1: Extra spaces are inserted within chemical formulas, relative atomic masses, or units, breaking the continuous forms \"2H₂O\", \"H₂O\", \"CO₂↑\", \"Cl-35.5\", or \"O₂²⁻\".",
+      "-1: The examination title \"初中化学模拟试题\" is not bold (w:b).",
+      "-3: The 5 section headings \"注意事项\", \"第一部分  选择题\", \"第二部分  填空与简答题\", \"第三部分  实验探究题\", and \"第四部分  综合应用与计算题\" are not 黑体, 13.5 points, bold.",
+      "-3: The table below the instructions does not have 2 rows and 5 columns or does not retain the corresponding entries \"题号／一、二、三、四\" and \"分值／40、20、25、15\".",
+      "-3: Part One does not contain all 20 multiple-choice questions, numbered 1 through 20, each with all four options A, B, C, and D.",
+      "-1: Questions 21 through 31 are not consecutively numbered, because numbers are skipped, reordered, split, or deleted.",
+      "-1: Point labels for individual questions are not all retained, such as \"（2分）\", \"（8分）\", \"（每空1分，共3分）\", and \"（每空1分，共4分）\".",
+      "-1: Question 25's table does not retain its 5-row, 2-column structure and \"用途／物质\" header.",
+      "-3: The final heading \"参考答案与评分建议（教师用，可按需删除）\" and the 4 answer sections after it—\"一、选择题\", \"二、填空题\", \"三、实验探究题\", and \"四、综合应用与计算题\"—are not retained in full.",
+      "-1: \"参考答案与评分建议（教师用，可按需删除）\" does not start on a new page separated from the examination body, leaving the answers and questions on the same page.",
+      "-1: The examination body does not end with \"（试卷结束）\" centered on its own line.",
+      "-1: The cover contains content beyond its vertical main title and four fill-in fields, such as header text, decorative frames, or explanatory text."
     ]
   }
 }

@@ -1,6 +1,6 @@
 {
   "id": "officeval_028",
-  "instruction": "The tables in the document are missing borders, and some tables are also missing headings. Requirements:\n1. Add all missing borders to every table in the document.\n2. Align the text in vertically adjacent cells of the table shown in the image.\n3. At the locations circled in red in the image, add, from left to right in order, “Start Time,” “Professional and Technical Personnel Category,” “Guidance Content,” and “Guidance Status,” with one heading per cell and each heading corresponding to its specific content.",
+  "instruction": "The tables in the document are missing borders, and some tables are also missing headings. Requirements:\n1. Add all missing borders to every table in the document.\n2. Align the text in vertically adjacent cells of the table shown in the image.\n3. At the locations circled in red in the image, add, from left to right in order, “起始时间”, “专业技术人员类别”, “指导内容”, and “指导情况”, with one heading per cell and each heading corresponding to its specific content.",
   "operation_intent": "Reformat",
   "domain": "Administrative Affairs",
   "human_labor_time": 92,

@@ -3,21 +3,41 @@
   "instruction": "Create the table shown in the image. The first column should be 2.4 cm wide. In the first row, the second cell should be 2.4 cm wide, the third cell 1.45 cm, the fourth cell 1.2 cm, the fifth cell 1.45 cm, the sixth cell 2.4 cm, the seventh cell 2.4 cm, and the eighth cell 2.4 cm. In the second row, the first column should be 2.4 cm wide. In the third row, the widths should be 2.4, 2.6, 2.85, 2.85, 2.65, and 2.65 cm, respectively. In the fourth row, they should be 2.4, 2.6, and 2.85 cm. Use FangSong in Small Three size for all text. I need an editable Word file.",
   "rubrics": {
     "dim1": [
-      "The delivered file is in .doc or .docx format and can be opened, edited, and printed normally."
+      "The deliverable is 1 Word document (.docx) that opens normally,"
     ],
     "dim2": [
-      "+5: Overall table structure: Contains 8 rows from top to bottom, in this order: basic information, training date, training information, assessment information, evaluation method, learning completion status, direct supervisor comments, and human resources comments.",
-      "+5: Row 1 base grid: Contains 8 base cells, with the necessary cell merges configured to match the image. From left to right, the widths are 2.4 cm, 2.4 cm, 1.45 cm, 1.2 cm, 1.45 cm, 2.4 cm, 2.4 cm, and 2.4 cm, respectively, with a deviation of no more than 0.05 cm for each cell width. The text in row 1 includes \"Employee Name,\" \"Department,\" \"Gender,\" and \"Position,\" with each label located in its corresponding information area; cells 2, 4, 6, and 8 on the right remain blank and fillable.",
-      "+1: Row 2 cells: The cell on the left is labeled \"Training Date\"; cells 2-8 on the right are merged horizontally and extend to the table's right border. In row 2, column 1 is 2.4 cm wide, with a width deviation of no more than 0.05 cm.",
-      "+3: Row 3 cells: There are 6 cells, arranged in the order \"Training Objective\"—input area—\"Training Program\"—input area—\"Learning Duration\"—input area. From left to right, the widths are 2.4 cm, 2.6 cm, 2.85 cm, 2.85 cm, 2.65 cm, and 2.65 cm, respectively, with a deviation of no more than 0.05 cm for each cell width.",
-      "+3: Row 4 cells: Arranged in the structure \"Assessment Result\"—input area—\"Competency Evaluation\"—input area, with the final input area extending horizontally to the table's right border. From left to right, the widths are 2.4 cm, 2.6 cm, and 2.85 cm, respectively, with a deviation of no more than 0.05 cm for each cell width.",
-      "+1: Row 5 cells: The left side displays \"Evaluation Method\" and is 2.4 cm wide; cells 2-8 on the right form a horizontally merged blank input area.",
-      "+1: Row 6 cells: The left side displays \"Learning Completion Status\" and is 2.4 cm wide; cells 2-8 on the right form a large blank input area.",
-      "+1: Row 7 cells: The left side displays \"Direct Supervisor Comments\" and is 2.4 cm wide; cells 2-8 on the right form a horizontally merged large blank input area.",
-      "+1: Row 8 cells: The left side displays \"Human Resources Comments\" and is 2.4 cm wide; cells 2-8 on the right form a horizontally merged large blank input area.",
-      "+1: All text in the table: Use FangSong consistently as the Chinese font.",
-      "+1: All text in the table: Use Small Three consistently, without mixing in other font sizes.",
-      "+1: Table borders: Use thin, solid black or dark gray lines. All inner and outer borders are continuous and clear, with no missing lines, duplicate lines, or extraneous diagonal lines."
+      "+3: Create an 8-row table whose row order and label text exactly match the source image, with no incorrect or missing characters: the employee-name row, 培训日期, 培训目标, 考核结果, 评定方式, 学习完成情况, 直属主管意见, and 人力资源意见. This includes entering all 14 labels character for character and checking their row order.",
+      "+1: Row 1 has 8 cells: 员工姓名 | blank | 所属部门 | blank | 性别 | blank | 任职岗位 | blank. Each label has a separate blank cell after it for an entry.",
+      "+1: Row 2 has 2 cells: 培训日期 | a blank cell merged across the remaining width.",
+      "+1: Row 3 has 6 cells: 培训目标 | blank | 培训项目 | blank | 学习时长 | blank.",
+      "+1: Row 4 has 4 cells: 考核结果 | blank | 能力评定 | blank; the final cell is a wide merged cell.",
+      "+1: Rows 5 and 6 each have 2 cells: 评定方式 | blank, and 学习完成情况 | blank, respectively.",
+      "+1: Rows 7 and 8 each have 2 cells: 直属主管意见 | blank, and 人力资源意见 | blank, respectively.",
+      "+1: The table's outer borders and internal horizontal and vertical lines are all solid, single black lines, matching the source image.",
+      "+1: Deliver a blank form ready to fill in. Apart from the labels in the source image, do not invent sample data or put placeholders into blank cells. No credit for this item if content has been filled in without instruction.",
+      "+3: Every cell in the first column—the first cell of each of the 8 rows—is 2.4 cm wide, without exception. Because rows have different cell counts, set and verify this separately for each row.",
+      "+1: Row 1, cell 2 = 2.4 cm.",
+      "+1: Row 1, cell 3 = 1.45 cm.",
+      "+1: Row 1, cell 4 = 1.2 cm.",
+      "+1: Row 1, cell 5 = 1.45 cm.",
+      "+1: Row 1, cells 6, 7, and 8 are each 2.4 cm wide.",
+      "+3: The 6 cells in row 3 have widths of 2.4 / 2.6 / 2.85 / 2.85 / 2.65 / 2.65 cm in order (6 mutually different values; enter and verify each cell's value separately).",
+      "+1: The first 3 cells in row 4 have widths of 2.4 / 2.6 / 2.85 cm in order; cell 4 is merged across the remaining width.",
+      "+1: Cell 2 in each of rows 2, 5, 6, 7, and 8 is merged across the remaining width, with width = total table width − 2.4 cm, approximately 13.7 cm.",
+      "+3: All rows have the same total width, approximately 16.1 cm, with neatly aligned right borders and no row extending farther or ending short. Coordinate this across all 8 rows and recheck the total width whenever a cell is changed.",
+      "+1: Column widths are stored as fixed point values, not auto or percentages, and are not rearranged when the file opens.",
+      "+1: All text uses 仿宋 (FangSong), including Chinese and Western characters and numbers, rather than the default 宋体 or 等线.",
+      "+1: All text uses 小三 (15 points), with no cell missed.",
+      "+1: There is no bold, italic, underline, color, or other decoration absent from the source image; text color is black or automatic.",
+      "+1: Cell text is vertically centered.",
+      "+1: Label text is horizontally centered, matching the visual appearance of the source image.",
+      "+3: The labels \"直属主管意见\" and \"人力资源意见\" are arranged vertically as in the source image, one character per line and centered vertically, rather than as single horizontal lines. Either text-direction settings or line breaks after each character are acceptable; adjust column widths and check the resulting layout.",
+      "+1: \"学习完成情况\" wraps to two lines within the narrow 2.4 cm column and is fully visible without overflowing. No credit if it wraps to three or more lines.",
+      "+1: Rows 7 and 8 are clearly taller than the other rows, leaving writing space for comments and matching the relative row heights in the source image.",
+      "+1: Row height is set to \"At least\" (\"最小值\"), not \"Exactly\" (\"固定值\"), so text is not clipped when the user enters more content.",
+      "+1: All 8 rows fit on the same page, with the table near the top of the page.",
+      "+1: No elements absent from the source image are added: title, headers or footers, page numbers, watermarks, explanatory text, or shading. No credit for this item if any are added.",
+      "+1: The table's left border aligns with the body-text left margin, without abnormal indentation or offset of the table as a whole."
     ]
   }
 }

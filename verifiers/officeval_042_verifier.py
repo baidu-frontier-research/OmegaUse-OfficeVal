@@ -907,7 +907,7 @@ def _package_issues(zf):
         core = ElementTree.fromstring(zf.read('docProps/core.xml'))
     except (KeyError, ElementTree.ParseError):
         core = None
-    # The released template omits author and last-modifier identities.
+    # 发布模板的 core.xml 不含作者/最后修改者信息。
     core_tag = '{http://schemas.openxmlformats.org/package/2006/metadata/core-properties}coreProperties'
     if core is None or core.tag != core_tag:
         issues.append('文档核心属性部件缺失或格式无效')
@@ -1534,7 +1534,7 @@ def _evaluate_impl(file_path, result):
         # ---- 29 随文件保存的主题、默认样式与自定义部件保持
         rule = ('文稿保留随文件保存的主题字体多语种映射回退表、演示文稿级默认文本样式（9级）、'
                 '视图设置部件、自定义标记数据部件（保留不少于28个ppt/tags/tag*.xml及形状引用）、'
-                '以及文档属性中的作者/最后修改者/制作应用信息')
+                '以及文档属性核心部件（docProps/core.xml 根节点有效）与制作应用信息')
         issues = _package_issues(zf)
         if issues:
             results.append('-3：%s（%s）' % (rule, '；'.join(issues[:5])))

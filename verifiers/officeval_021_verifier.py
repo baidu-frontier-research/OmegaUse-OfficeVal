@@ -30,7 +30,7 @@ except ImportError:
 
 SCRIPT_ID = "021"
 MAX_SCORE_TOTAL = 69
-MIN_SCORE_TOTAL = -17
+MIN_SCORE_TOTAL = -11
 
 # 与 _evaluate_impl 中 results.append() 的顺序严格一一对应
 _MAX_DELTAS_ORDER = [
@@ -60,10 +60,6 @@ _MAX_DELTAS_ORDER = [
     -3,   # 24 -3 「图1」图片被压缩/拉伸，宽高比偏离约 1.06:1
     -1,   # 25 -1 图题「图1 播撒机构示意结构」不是黑体五号
     -3,   # 26 -3 出现仅含报告名称行、其余全空的整页
-    -1,   # 27 -1 首个表格框被改为浮动/绝对定位表格或竖向框线被取消
-    -1,   # 28 -1 删除流程图后遗留的空白段落占一页版面 50% 以上
-    -1,   # 29 -1 参考文献条目标点被改为全角逗号、冒号
-    -3,   # 30 -3 工作进度表表头行与 4 行阶段数据被分隔到相邻两页
 ]
 assert sum(d for d in _MAX_DELTAS_ORDER if d > 0) == MAX_SCORE_TOTAL
 assert sum(d for d in _MAX_DELTAS_ORDER if d < 0) == MIN_SCORE_TOTAL
@@ -1424,78 +1420,6 @@ def _evaluate_impl(docx_path, result):
             results.append("-3：第 %s 页仅含报告名称行「%s」，其余版面全部空白"
                            % ("、".join(str(n) for n in _blank_pages),
                               pages[_blank_pages[0] - 1]))
-
-    # ---------- 27 -1 首个表格框被改为浮动/绝对定位表格或竖向框线被取消 ----------
-    # ① 承载「研究目的及意义」「行业研究现状」的表格框须为水平居中的普通表格
-    # ② 不得设置文字环绕/绝对定位（tblpPr）；已浮动时 jc 失效，只报浮动这一根因
-    # ③ 竖向内框线仅在该表为多列时才有意义，单列表格不判 insideV
-    _t1 = ctx["t_main1"]
-    _bad27 = []
-    if _t1 is None:
-        results.append("-0：未找到承载「研究目的及意义」的表格框，不判定表格定位")
-    else:
-        _fpr = _tbl_float_pr(_t1)
-        if _fpr is not None:
-            _bad27.append("被设为文字环绕/绝对定位表格（tblpX=%s，tblpY=%s）"
-                          % (_fpr.get(qn("w:tblpX")), _fpr.get(qn("w:tblpY"))))
-        elif _tbl_jc(_t1) != "center":
-            _bad27.append("表格未水平居中（%s）" % (_tbl_jc(_t1) or "缺失"))
-        _iv_val, _iv_sz = _get_border(_tbl_borders(_t1), "insideV")
-        _iv_other = any(_has_line(_tbl_borders(_t), "insideV")
-                        for _t in ctx["tables"]
-                        if _t is not _t1 and _tbl_grid_cols(_t) >= 2)
-        if (_tbl_grid_cols(_t1) >= 2 and _iv_other
-                and _iv_val is not None and _iv_val in ("none", "nil")):
-            _bad27.append("内部竖向框线被取消（insideV=%s）" % _iv_val)
-        if not _bad27:
-            results.append("-0：首个表格框为水平居中的普通表格，框线设置与其余表格框一致")
-        else:
-            results.append("-1：首个表格框被破坏性修改（%s）" % "；".join(_bad27)[:160])
-
-    # ---------- 28 -1 删除流程图后遗留的空白段落占一页版面 50% 以上 ----------
-    # ① 正文表格框内最长的一段连续空白段落，其累计高度不得超过可用版面高度的 50%
-    # ② 取不到页面尺寸时不予扣分（减分需证据）
-    _usable_pt = _usable_height_pt(doc)
-    _blank_n, _blank_pt = _max_blank_band(doc, ctx["main_cell_paras"])
-    if not _usable_pt:
-        results.append("-0：未取得页面尺寸，不判定空白段落占比")
-    elif _blank_pt <= _usable_pt * 0.5:
-        results.append("-0：正文最长连续空白 %d 段（%.0f 磅，占一页版面 %.0f%%），未超过半页"
-                       % (_blank_n, _blank_pt, 100.0 * _blank_pt / _usable_pt))
-    else:
-        results.append("-1：删除流程图后遗留 %d 个连续空白段落（%.0f 磅，占一页版面 %.0f%%）"
-                       % (_blank_n, _blank_pt, 100.0 * _blank_pt / _usable_pt))
-
-    # ---------- 29 -1 参考文献条目标点被改为全角逗号、冒号 ----------
-    # ① 4 条参考文献中不得出现全角「，」「：」，须为半角「, 」「: 」
-    _full_hits = []
-    for _p in _refs:
-        for _ch in ("：", "，"):
-            if _ch in _p.text:
-                _full_hits.append("「%s」含全角「%s」" % (_squeeze(_p.text)[:6], _ch))
-    if not _full_hits:
-        results.append("-0：参考文献条目均使用半角逗号与半角冒号")
-    else:
-        results.append("-1：参考文献条目标点被改为全角（%s）" % "；".join(dict.fromkeys(_full_hits))[:160])
-
-    # ---------- 30 -3 工作进度表表头行与 4 行阶段数据被分隔到相邻两页 ----------
-    # ① 渲染后表头行「阶段 主要任务 时间安排」与 4 个阶段行须落在同一页
-    if not pages:
-        results.append("-0：渲染不可用，未取得进度表跨页证据，不扣分（%s）" % render_note)
-    else:
-        _hp = _find_page(pages, "".join(SCHEDULE_HEADER))
-        _split = []
-        for _stage in SCHEDULE_ROWS:
-            _sp = _find_page(pages, "%s-%s" % (_stage[1], _stage[2]))
-            if _hp and _sp and _sp != _hp:
-                _split.append("「%s」行在第 %d 页" % (_stage[0], _sp))
-        if not _hp:
-            results.append("-0：渲染文本中未定位到进度表表头行，不扣分")
-        elif not _split:
-            results.append("-0：进度表表头行与 4 行阶段数据同处第 %d 页" % _hp)
-        else:
-            results.append("-3：进度表表头行在第 %d 页，%s，表头与阶段数据被分隔到相邻两页"
-                           % (_hp, "；".join(_split)))
 
     if len(results) != len(_MAX_DELTAS_ORDER):
         raise RuntimeError("dim2 项数不一致：results=%d vs order=%d"

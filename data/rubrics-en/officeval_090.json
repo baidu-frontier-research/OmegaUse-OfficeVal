@@ -1,22 +1,48 @@
 {
   "id": "officeval_090",
-  "instruction": "Extract the total weight sums and concrete volume data from all individual worksheets into the Summary worksheet.",
+  "instruction": "Extract the total weight sums and concrete volume data from all individual worksheets into the “汇总” (Summary) worksheet.",
   "rubrics": {
     "dim1": [
-      "The deliverable file is in .xlsx or .xlsm format and can be opened successfully.",
-      "The workbook retains the “Summary” worksheet and 60 individual worksheets, for a total of 61 worksheets; the individual worksheet names are, in order, Sheet1 through Sheet10 and Sheet12 through Sheet61, and no blank worksheet named Sheet11 is added.",
-      "Rows 3 through 62 of the “Summary” worksheet respectively correspond to the 60 individual worksheets. Each individual worksheet must correspond to exactly one row, with no omissions, duplicates, or misalignment between worksheet names and data."
+      "Deliver 1 Excel workbook (.xlsx; .xlsm accepted) that opens normally, with all worksheets present and individually selectable/editable cells, not screenshots or whole tables pasted as images/plain text. If damage prevents opening, many worksheets are missing, the summary's row/column structure is corrupted (misaligned records, mixed columns, lost data) so it is unusable, or columns F/G extensively display #REF!, #VALUE!, #DIV/0!, #NAME?, or similar errors, the total completion score is immediately 0."
     ],
     "dim2": [
-      "+5: “Summary” worksheet Concrete Volume column: “Summary”!F3:F62 is populated with the concrete volume data from the 60 individual worksheets. All entries must be numeric values or reference formulas, with no blanks, text units, error values, or data extracted from the “Concrete Weight (t)” column. “Summary” worksheet Total Weight column: “Summary”!G3:G62 is populated with the total weight sum data from the 60 individual worksheets. All entries must be numeric values or reference formulas; no individual “Weight (kg)” entry from the reinforcement details may be used in place of the total weight sum.",
-      "+5: “Summary” worksheet Concrete Volume format: “Summary”!F3:F62 uses the number format “0.000”, for example, 0.049, 0.053, and 0.404; the text “m³” is not repeated in the cells. “Summary” worksheet Total Weight format: “Summary”!G3:G62 uses the number format “0.000”, for example, 19.006, 20.316, and 97.116; the text “kg” is not repeated in the cells.",
-      "+5: “Summary” worksheet Content column: “Summary”!H3:H62 uses formulas to calculate the total weight sum divided by the concrete volume. The formula in H3 is “=IFERROR(G3/F3,\"\")” or an equivalent formula, and is filled down through H62. “Summary” worksheet Content format: “Summary”!H3:H62 uses the number format “0.00”, and each calculated result matches the result of dividing the value in column G by the value in column F for the corresponding row.",
-      "+5: Total weight for Sheet3 and individual worksheets with the same structure: the total weight sums for Sheet3, Sheet6 through Sheet10, Sheet12 through Sheet39, and Sheet41 are extracted from I10 of each respective worksheet and written to column G of the corresponding row in “Summary”. Concrete volume for Sheet3 and individual worksheets with the same structure: the concrete volumes for Sheet3, Sheet6 through Sheet10, Sheet12 through Sheet39, and Sheet41 are extracted from D20 of each respective worksheet and written to column F of the corresponding row in “Summary”.",
-      "+5: Total weight for Sheet5 and individual worksheets with the same structure: the total weight sums for Sheet5 and Sheet42 through Sheet61 are extracted from I11 of each respective worksheet and written to column G of the corresponding row in “Summary”. Concrete volume for Sheet5 and individual worksheets with the same structure: the concrete volumes for Sheet5 and Sheet42 through Sheet61 are extracted from E21 of each respective worksheet and written to column F of the corresponding row in “Summary”.",
-      "-1: Any 10 or more cells in “Summary”!F3:F62 and !G3:G62 are blank.",
-      "-3: “Summary”!F3:G62 uses text format, causing values to display error indicators in their upper-left corners or preventing them from being used in calculations.",
-      "-3: A blank worksheet named “sheet11” is present.",
-      "-1: “Component Material Data Summary” does not contain any merged cells."
+      "+5: F3 = 0.049. Its source sub-sheet's volume-column header has an extra suffix, and the volume is in column H of the third-section table; locate it semantically rather than by a fixed column number.",
+      "+3: F4 = 0.049. Its source volume is in column E of the third-section table, whose section heading is in row 18.",
+      "+3: F6 = 0.053. Its source volume is in column B of the third-section table, immediately right of component type.",
+      "+5: F41 = 0.404. Its source volume is in column F of the third-section table; the sub-sheet's entire structure has shifted upward and its table extends through column J.",
+      "+3: All 35 values in F5, F8:F12, F13:F40, F42 are correct, for the regular structure with volume in column D of the third-section table; examples F19 = 0.659, F38 = 0.402.",
+      "+3: All 21 values in F7, F43:F62 are correct, for the structure with volume in column E of the third-section table and its heading shifted two rows down; examples F43 = 0.329, F62 = 0.393.",
+      "+5: G3 = 19.006. Its source sub-sheet has no total row; the total label/value are in the component-information area in row 2.",
+      "+5: G4 = 17.422. Its source total label is at the right end of a merged row, column I, while the value is reversed to column A at the left.",
+      "+3: G6 = 18.801. Its source total value is in column B immediately right of the label, not at the row end.",
+      "+5: G41 = 97.116. Its source total is supplied as the heading of a newly added reinforcement-table column with a vertical value beneath.",
+      "+3: All 35 values in G5, G8:G40, G42 are correct, for the regular structure with total label at the start of row 10 and value in column I of that row; examples G19 = 88.456, G39 = 100.56.",
+      "+3: All 21 values in G7, G43:G62 are correct, for the structure with total row shifted to 11 and value in column I; examples G43 = 50.079, G62 = 56.682.",
+      "+5: All 120 cells in F3:F62 and G3:G62 contain values, with no blanks, errors, or placeholders such as \"待补充/N/A\".",
+      "+3: In any 10 sampled rows, column G divided by F and rounded to two decimal places matches the same row's H \"含量(kg/m³)\", demonstrating matched sources without row misalignment.",
+      "+1: Column F results are numeric with 3 decimals (such as 0.049, 0.659, 0.404); column G results are numeric with 3 decimals (such as 19.006, 88.456, 56.682).",
+      "+1: F/G contain numbers or formulas that evaluate normally, not text-typed numbers; cells have no leading apostrophes or left-aligned numeric text.",
+      "-3: Displayed values in summary H3:H62 \"含量(kg/m³)\" differ from the preexisting two-decimal values (387.88, 355.55, 383.32, 354.74 … 150.75, 147.02, 144.23), through clearing, changing, or recalculation. Constants versus formulas do not matter if displayed results remain identical.",
+      "-1: Any content changes in summary A3:A62 serials 1–60, column B component zones cycling A区标准段/B区转换段/C区机电段/D区装配段/E区加强段, column D new component IDs PC-GZ-001–PC-GZ-060, column E floor/location, or column I remarks (which must stay empty).",
+      "-1: The 60 source-sheet names in summary column C cease to be Sheet1–Sheet10 followed by Sheet12–Sheet61, breaking one-to-one correspondence with source sheets; for example row 13 no longer Sheet12, row 41 no longer Sheet40, or adding missing Sheet11 misaligns subsequent rows.",
+      "-1: Summary row-1 title \"构件材料数据汇总\" or merged A1:I1 changes, or the 9 row-2 headers are rewritten: 序号/构件分区/子表/新构件编号/楼层-部位/砼体积(m³)/总重量合计(kg)/含量(kg/m³)/备注.",
+      "-3: Any source sub-sheet's \"总重量合计\" value (19.006, 17.422, 20.316 … 47.047, 56.682) is rewritten, cleared, or replaced by a reference formula.",
+      "-3: Any source sub-sheet's section-three concrete volume, concrete weight (t), component dimensions, or section-one reinforcement weight (kg) values are rewritten/cleared.",
+      "-3: Items in any sub-sheet's second section \"附件配置清单\", such as 定位垫块/预埋套管/识别铭牌, are deleted/rewritten.",
+      "-3: The workbook's 178 structured table objects, named T_Sheet<number>_Rebar / T_Sheet<number>_Acc / T_Sheet<number>_Con, decrease in number or change reference ranges.",
+      "-1: Structured tables' autofilters are cleared, or filter ranges differ from table ranges.",
+      "-1: The workbook's 298 merged ranges change in number/range, including each sub-sheet's A1:I1, full-row section headings, and full-row total merges.",
+      "-1: Worksheet count is not 61, or names/order change; added blank sheets, recreated missing-number sheets, or appended instruction/log sheets all count.",
+      "-1: Summary A1 font color fails to be RGB FFFFFF or fill RGB 203864, or header fills 00A6A6 / 1F4E78, data font 1F2937, and alternating fills FFFFFF / F5F7FA change. Assess displayed colors, regardless of 8-digit ARGB versus 6-digit RGB notation; apply once across the workbook.",
+      "-1: Summary F/G number formats are not \"0.000\", or H is not \"0.00\".",
+      "-1: Summary data cells fail to be horizontally and vertically centered, or thin solid borders on all four sides are removed.",
+      "-1: Summary column widths differ from A=25.71, B=8.21, C=5.92, D=8.88, E=7.94, F=8.48, G=11.71, H=9.29, I=3.5, or any source sub-sheet's widths are auto-adjusted, changing existing values such as A=13.34, B=14.51, C=21.68, E=12.51.",
+      "-1: Summary row heights differ from row 1: 32, row 2: 42, row 5: 42, row 8: 24, remaining data rows: 33 pt; or any sheet's default row height differs from 13.5 or default column width from 9.",
+      "-1: Gridlines on any worksheet change from hidden to visible.",
+      "-1: Any sheet's margins differ from left/right 0.7, top/bottom 0.75, header/footer 0.3, or orientation, paper, or print area changes.",
+      "-1: Delivery includes scripts, temporary tables, intermediate artifacts, or explanatory files (.py / .csv / .json / .md, etc.), or multiple workbook files for this task.",
+      "-1: Unrequested explanatory text, comments, helper columns/rows, or color hints are added to the summary or any source sub-sheet.",
+      "-1: The summary ceases to have the A1:I62 structure of 62 rows and 9 columns, for example by adding summary/subtotal rows after row 62 or helper columns after I."
     ]
   }
 }

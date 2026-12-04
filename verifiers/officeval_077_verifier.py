@@ -41,11 +41,11 @@ _ADD_DELTAS_ORDER = [
     5,   # A08 孟德斯鸠三步单击序列
     5,   # A09 伏尔泰三步单击序列
     5,   # A10 卢梭三步单击序列
-    5,   # A11 休谟单步主张淡入
-    5,   # A12 亚当·斯密单步主张淡入
+    5,   # A11 休谟三步单击序列
+    5,   # A12 亚当·斯密三步单击序列
     5,   # A13 康德三步单击序列
-    3,   # A14 全页 15 步，顺序正确
-    3,   # A15 四组材料在第1页内淡入，未新增幻灯片/跳页/超链接
+    3,   # A14 全页 19 步、18 步无交叉无错位无缺步多步
+    3,   # A15 六组材料在第1页内淡入，未新增幻灯片/跳页/超链接
     3,   # A16 每组材料构件完整
     3,   # A17 材料与人物一一对应无错配
     3,   # A18 材料区域背景洁净、与版块文字无重叠串行
@@ -723,8 +723,8 @@ def _analyze_panel(ctx, free, pick, first, in_panel_first):
     ctx['row_recs'] = [recs[i] for i in ctx['rows'] if i is not None]
 
 
-# —— 题干明确要求展示引文材料的四位人物 ——
-_MAT_PERSONS = ['孟德斯鸠', '伏尔泰', '卢梭', '康德']
+# —— 需要“材料淡入→淡出→主张淡入”三步的六位人物（与细则条目顺序一致）——
+_MAT_PERSONS = ['孟德斯鸠', '伏尔泰', '卢梭', '休谟', '亚当·斯密', '康德']
 
 
 def _emit(results, delta, rule, hit):
@@ -839,39 +839,44 @@ def _add_rules(ctx, results):
           lk is not None and len(lk_steps) == 1
           and not any(s & lk_ids for s in fout))
 
-    # A08–A13 —— 四位人物各三步，休谟与亚当·斯密各一步
-    position = 1
-    sequence_ok = len(steps) == 15 and bool(fin) and lk in fin[0]
-    for person in _PERSONS[1:]:
-        unit, claim = units.get(person), claims.get(person)
-        claim_steps = [i for i, targets in enumerate(fin) if claim in targets]
-        if person in _MAT_PERSONS:
-            enter = unit['in_step'] if unit is not None else None
-            valid = (enter is not None and enter + 2 < len(steps)
-                     and unit['out_step'] == enter + 1 and claim_steps == [enter + 2]
-                     and all(steps[i]['nonfade'] == 0 for i in range(enter, enter + 3)))
-            in_order = valid and enter == position
-            position += 3
-            rule = '%s依次淡入材料、淡出材料、淡入“%s”' % (person, _CLAIMS[person])
-        else:
-            valid = unit is None and len(claim_steps) == 1 and steps[claim_steps[0]]['nonfade'] == 0
-            in_order = valid and claim_steps == [position]
-            position += 1
-            rule = '%s仅一次单击淡入“%s”，不显示材料' % (person, _CLAIMS[person])
-        sequence_ok = sequence_ok and in_order
-        _emit(results, 5, rule, valid)
-    _emit(results, 3, '全页按题干顺序完成 15 次单击', sequence_ok)
+    # A08–A13 —— 六位人物各自的三步顺序
+    for person in _MAT_PERSONS:
+        u, ci = units.get(person), claims.get(person)
+        ok = False
+        if u is not None and ci is not None and u['in_step'] is not None:
+            j = u['in_step']
+            ok = (u['out_step'] == j + 1 and j + 2 < len(steps)
+                  and ci in fin[j + 2]
+                  and all(steps[k]['nonfade'] == 0 and steps[k]['fade'] > 0
+                          for k in (j, j + 1, j + 2)))
+        _emit(results, 5,
+              '%s按“单击1→肖像与引文材料淡入显示；单击2→该材料淡出消失；'
+              '单击3→“%s”淡入”的三步顺序设置' % (person, _CLAIMS[person]), ok)
 
-    # A15 —— 四组材料均在第1页内实现
+    # A14 —— 总步数 19 且顺序无交叉
+    order_ok = (len(steps) == 19 and lk is not None and bool(fin) and lk in fin[0])
+    if order_ok:
+        for k, person in enumerate(_MAT_PERSONS, 1):
+            u, ci = units.get(person), claims.get(person)
+            if (u is None or ci is None or u['in_step'] != 3 * k - 2
+                    or u['out_step'] != 3 * k - 1 or ci not in fin[3 * k]):
+                order_ok = False
+                break
+    _emit(results, 3,
+          '全页单击总步数为 19 步（洛克 1 步＋六人各 3 步），六组材料的淡入、淡出与'
+          '主张淡入共 18 步顺序无交叉、无错位、无缺步或多步',
+          order_ok)
+
+    # A15 —— 六组材料均在第1页内实现
     xml1 = ctx['s1']._element.xml
     _emit(results, 3,
-          '四组引文材料均在第1页内直接淡入显示，未新增幻灯片、未跳转到其他页面，'
+          '六组引文材料均在第1页内直接淡入显示，未新增幻灯片、未跳转到其他页面，'
           '也未借助超链接或换页切换实现',
-          set(units) == set(_MAT_PERSONS) and len(ctx['slides']) == 4
+          len(units) == 6 and len(ctx['slides']) == 4
           and 'hlinkClick' not in xml1 and 'hlinkHover' not in xml1)
 
     # A16 —— 每组材料构成完整
-    full_ok = set(units) == set(_MAT_PERSONS)
+    full_ok = len(units) == 6
     for person in _MAT_PERSONS:
         u = units.get(person)
         if u is None:
@@ -894,7 +899,7 @@ def _add_rules(ctx, results):
           full_ok)
 
     # A17 —— 材料与人物一一对应
-    pair_ok = set(units) == set(_MAT_PERSONS)
+    pair_ok = len(units) == 6
     for person in _MAT_PERSONS:
         u = units.get(person)
         if u is None:
@@ -912,13 +917,13 @@ def _add_rules(ctx, results):
         if not pair_ok:
             break
     _emit(results, 3,
-          '四组材料与人物一一对应无错配，引文内容、身份说明均与本人相符',
+          '六组材料与人物一一对应无错配，引文内容、身份说明均与本人相符',
           pair_ok)
 
     # A18 —— 材料区域洁净、文字不串行、不出界
     ptexts = [recs[i] for i in ([ctx['panel_label']] + ctx['periods']
                                 + ctx['person_cols'] + ctx['rows']) if i is not None]
-    clean = panel_ok and set(units) == set(_MAT_PERSONS)
+    clean = panel_ok and len(units) == 6
     for u in (units.values() if clean else []):
         for i in u['idx']:
             r = recs[i]

@@ -3,21 +3,38 @@
   "instruction": "Please create a chart in the blank area to the right of each question. Make Questions 6, 7, 10, 11, 12, and 16 pie charts, and make all the other questions horizontal bar charts.",
   "rubrics": {
     "dim1": [
-      "The deliverable is in .xlsx or .xlsm format and opens normally."
+      "The file is in .xlsx or .xlsm format and opens normally. If this check fails, Dimension 2 scores 0 directly."
     ],
     "dim2": [
-      "+5: “sheet1” total chart count: Questions 6 through 21 have a total of 16 newly added charts, with 1 corresponding chart in the blank area to the right of each question that has statistical data; no chart is required for the open-ended Question 22.",
-      "+5: “sheet1” pie chart questions: Questions 6, 7, 10, 11, 12, and 16 each have 1 pie chart to their right. The chart type is a pie chart or an equivalent circular proportional chart, not a bar chart, column chart, or line chart.",
-      "+5: “sheet1” horizontal bar chart questions: Questions 8, 9, 13, 14, 15, 17, 18, 19, 20, and 21 each have 1 horizontal bar chart to their right. The categories are arranged horizontally, and the chart type is not a pie chart or vertical column chart.",
-      "+5: “sheet1” chart data sources: All 16 charts use the corresponding “Option—Subtotal—Percentage” data area for their respective questions as their data source, respectively from Question 6 A4:C8, Question 7 A13:C15, Question 8 A20:C26, Question 9 A31:C38, Question 10 A43:C46, Question 11 A51:C55, Question 12 A59:C63, Question 13 A68:C72, Question 14 A77:C83, Question 15 A88:C94, Question 16 A99:C103, Question 17 A108:C114, Question 18 A119:C126, Question 19 A131:C136, Question 20 A141:C148, and Question 21 A153:C158.",
-      "+5: “sheet1” pie chart labels: The pie charts for Questions 6, 7, 10, 11, 12, and 16 all display the proportion of each option. The data labels include percentages, values, or both, and the main slices are distinguishable.",
-      "+5: “sheet1” horizontal bar chart orientation: The charts for Questions 8, 9, 13, 14, 15, 17, 18, 19, 20, and 21 are all horizontal bar charts. The option text appears in the vertical-axis category area, and all subtotals or percentages are represented by the lengths of the horizontal bars.",
-      "+5: “sheet1” horizontal bar chart labels: The 10 horizontal bar charts display data labels for the subtotals or percentages.",
-      "+5: “sheet1” chart dimensions: Each chart is approximately 5–9cm wide and 3–8cm high. The chart body, title, legend, or labels are fully displayed, with no obvious clipping.",
-      "+5: “sheet1” chart consistency: Charts of the same type are generally consistent in color scheme, font, and label style, and the pie charts and horizontal bar charts are neatly arranged on the same worksheet.",
-      "-5: “sheet1” chart objects: The added objects are primarily images or screenshots rather than editable charts.",
-      "-3: “sheet1” chart positions: Any one or more charts cover the original data in columns A:C, obscure the question text, or seriously overlap adjacent charts.",
-      "-1: “sheet1” open-ended question area: An irrelevant statistical chart has been added to the right of Question 22, “Open-ended Question/Fill-in-the-Blank Question,” or a chart covers the text in A161:C162."
+      "+5: The worksheet contains 16 charts, corresponding individually to questions 6–21.",
+      "+1: All charts are native editable Excel objects, with editable charts, legends, and data series, rather than images or screenshots.",
+      "+3: An editable pie chart appears to the right of question 6's data, with 5 slices corresponding to options A–E. It displays the shares of all options. One slice has a value of 94.",
+      "+3: An editable pie chart appears to the right of question 7's data, with 3 slices corresponding to options A–C. One slice has a value of 124.",
+      "+3: An editable horizontal bar chart appears to the right of question 8's data, with 7 bars corresponding to options A–G. Bars extend horizontally rather than forming vertical columns. One bar has a length corresponding to 198.",
+      "+3: An editable horizontal bar chart appears to the right of question 9's data, with 8 bars corresponding to options A–H. One bar has a length corresponding to 203.",
+      "+3: An editable pie chart appears to the right of question 10's data, with 4 slices corresponding to options A–D. One slice has a value of 116.",
+      "+3: An editable pie chart appears to the right of question 11's data, with 5 slices corresponding to options A–E. One slice has a value of 111.",
+      "+3: An editable pie chart appears to the right of question 12's data, with 4 slices corresponding to options A–D. One slice has a value of 126.",
+      "+3: An editable horizontal bar chart appears to the right of question 13's data, with 5 bars corresponding to options A–E. One bar has a length corresponding to 181.",
+      "+3: An editable horizontal bar chart appears to the right of question 14's data, with 7 bars corresponding to options A–G. One bar has a length corresponding to 184.",
+      "+3: An editable horizontal bar chart appears to the right of question 15's data, with 7 bars corresponding to options A–G. One bar has a length corresponding to 211.",
+      "+3: An editable pie chart appears to the right of question 16's data, with 5 slices corresponding to options A–E. One slice has a value of 101.",
+      "+3: An editable horizontal bar chart appears to the right of question 17's data, with 7 bars corresponding to options A–G. One bar has a length corresponding to 194.",
+      "+3: An editable horizontal bar chart appears to the right of question 18's data, with 8 bars corresponding to options A–H. One bar has a length corresponding to 211.",
+      "+3: An editable horizontal bar chart appears to the right of question 19's data, with 6 bars corresponding to options A–F. One bar has a length corresponding to 198.",
+      "+3: An editable horizontal bar chart appears to the right of question 20's data, with 8 bars corresponding to options A–H. One bar has a length corresponding to 191.",
+      "+3: An editable horizontal bar chart appears to the right of question 21's data, with 6 bars corresponding to options A–F. One bar has a length corresponding to 196.",
+      "+3: Each chart's height does not exceed the vertical distance from its question to the next question. Neighboring charts do not overlap or extend into and obscure another question. Award points in proportion to the number of compliant charts.",
+      "+3: Charts are arranged neatly, consistently to the right of their respective questions' data and horizontally aligned with the corresponding rows, without obscuring data. All charts occupy the same column position. Award points in proportion to the number of compliant charts.",
+      "+1: The 6 pie charts, for questions 6, 7, 10, 11, 12, and 16, display percentage data labels.",
+      "+1: Each horizontal bar chart's category axis displays the option text in order, rather than default numbers such as 1, 2, and 3.",
+      "−5: Chart data references an external workbook through external links, causing an Update External Links warning when the file opens or preventing charts from displaying when the linked source is missing; the file is not self-contained.",
+      "−3: In addition to each question's original three columns (选项 / 小计 / 比例), duplicate option-data areas are created for charts to reference, such as copying a question's options and values again into columns D and E.",
+      "−3: Data within the file is contradictory or contains anomalous text: values in newly created data areas do not match the slices/bars of the charts they feed, or cell text contains incomplete parentheses, garbled characters, or obvious typos.",
+      "−3: Charts obscure data, overlap one another, or are misaligned with their questions, such as covering another question's data or not being placed to the right of their own question.",
+      "−3: Question structure is damaged: an option row or the \"本题有效填写人次\" row is missing, cleared, or covered by a chart and invisible, leaving a question incomplete.",
+      "−1: A chart is forcibly generated for the open-response question 22, which has no option/count data, making the chart meaningless or empty.",
+      "−1: Unnecessary empty charts, temporary worksheets, or unrelated artifacts remain, such as chart frames without data or temporary sheets for helper calculations."
     ]
   }
 }

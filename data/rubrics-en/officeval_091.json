@@ -1,18 +1,51 @@
 {
   "id": "officeval_091",
-  "instruction": "1. Enter the data from the first image into this spreadsheet. Convert the unit in the “Weight” column of the image data entered into the spreadsheet from kg to tons. Do not change any of the spreadsheet's existing formatting or data.\n2. Organize the spreadsheet data: By customer name and product type (grouped into the major categories “Starter Feed,” “Nursery/Fattening Feed,” “Layer Feed,” “Waterfowl Feed,” “Sinking Fish Feed,” and “Floating Fish Feed”), separately calculate the quantity in each major category for each customer.",
+  "instruction": "1. Enter the data from the first image into this spreadsheet. Convert the unit in the “Weight” column of the image data entered into the spreadsheet from kg to tons. Do not change any of the spreadsheet's existing formatting or data.\n2. Organize the spreadsheet data: By customer name and product type (grouped into the major categories “开口料” (Starter Feed), “保育/育肥料” (Nursery/Fattening Feed), “蛋禽料” (Layer Feed), “水禽料” (Waterfowl Feed), “沉水鱼料” (Sinking Fish Feed), and “浮水鱼料” (Floating Fish Feed)), separately calculate the quantity in each major category for each customer.",
   "rubrics": {
     "dim1": [
-      "The deliverable is in .xlsx or .xlsm format and can be opened properly.",
-      "The workbook contains a worksheet named “December,” and all tables are editable."
+      "Deliver 1 Excel workbook (.xlsx; .xlsm accepted) that opens normally. The \"12月\" sheet remains, with individually selectable/editable cells and formulas, not screenshots, pasted images, or a whole table converted to plain text. If damage prevents opening, the table becomes an image, widespread row/column misalignment breaks customer/quantity correspondence, or numeric columns become uncalculable text making the table unusable, the total completion score is immediately 0."
     ],
     "dim2": [
-      "+3: The file contains exactly two tables.",
-      "+1: Cell N41 on the “December” worksheet contains 2.52.",
-      "+5: The document contains one sheet whose name is not “December”; it has the fields “Customer” or “Customer Name,” “Starter Feed,” “Nursery/Fattening Feed,” “Layer Feed,” “Waterfowl Feed,” “Sinking Fish Feed,” and “Floating Fish Feed,” and the “Customer” or “Customer Name” column contains different customer names.",
-      "-1: The formula in cell L41 on the “December” worksheet is not =SUM(M41:R41).",
-      "-1: The content of cell K57 on the “December” worksheet is not “Total.”",
-      "-1: At least one of cells O41 through R41 on the “December” worksheet contains content."
+      "+1: Convert the document's \"重量 1600KG\" to 1.6 tonnes in the table, without entering 1600 directly or confusing it with \"数量 64 包\", \"单价 86\", \"金额 5504\", or other fields.",
+      "+3: Classify \"育成期配合饲料\" under \"保育/育肥料\" among the six categories, placing 1.6 tonnes there while leaving this customer's other five categories blank. Inferring the category from the product name is the task's only judgment step.",
+      "+1: Locate existing customer \"连塘合作养殖社\" in row 41 of group 5, 西禾区域合作组, and add to that row, changing 保育/育肥料 from 0.92 to 2.52 without duplicate customers, extra rows/columns, or a separate small table.",
+      "+1: \"连塘合作养殖社\" quantity (tonnes) becomes 2.52, 西禾区域合作组 subtotal 385.48, and bottom-right grand total 741.56, all updating together consistently.",
+      "+5: Combine customers from all 5 channel groups and both left/right sections into one unified list covering all 57 customers, without omissions or double counting, no longer split into group blocks/columns.",
+      "+5: Category values for all 57 customers align cell by cell without column mismatch. Right-side M–R must map from 开口料 through 浮水鱼料 to the unified columns. Spot checks: 苇汀育养中心 沉水鱼料 0.18; 茴湾饲养点 水禽料 0.12; 峤南农牧场 保育/育肥料 42.56 and 蛋禽料 0.08; 西渚饲养中心 保育/育肥料 1.76, 蛋禽料 3.52, 沉水鱼料 0.92; 潇涧合作养殖场 浮水鱼料 0.64.",
+      "+3: All six category totals are correct: 开口料 0.26, 保育/育肥料 635.98, 蛋禽料 99.06, 水禽料 1.04, 沉水鱼料 4.58, 浮水鱼料 0.64.",
+      "+1: Statistics have separate columns for all six requested categories, named \"开口料\", \"保育/育肥料\", \"蛋禽料\", \"水禽料\", \"沉水鱼料\", \"浮水鱼料\".",
+      "+1: Each customer has a \"数量(吨)\" row total equal to the sum of its six categories, and a list total row totals 741.56, consistent with the six column totals.",
+      "+1: Statistics occupy a new worksheet or blank space outside the \"12月\" data area, without overwriting/crowding existing customer or subtotal rows.",
+      "+1: The statistical list has complete readable headers (\"客户\", \"数量(吨)\", and six category names), retaining two-decimal number display.",
+      "-1: Merged B1:R1 title \"2026年12月份区域渠道销量统计表\" fails to retain bold 15 pt, white text, dark-blue 1F4E78 fill, horizontal/vertical centering, and B1:R1 merge; text, merge, or format changes all count.",
+      "-1: Headers in rows 4/18/39—\"客户\", \"数量(吨)\", \"开口料\", \"保育/育肥料\", \"蛋禽料\", \"水禽料\", \"沉水鱼料\", \"浮水鱼料\" in left B–I/right K–R—are rewritten, reordered, or moved.",
+      "-1: Header light-blue DDEBF7 fill, bold, or centering is removed/recolored.",
+      "-1: The \"乳猪料\" labels at D3/M3 are deleted/rewritten.",
+      "-1: Group numbers A3=1, A17=2, A38=3, J3=4, J17=5, including blue 5B9BD5 fill and bold centering, are deleted, changed, or reformatted.",
+      "-1: Group names \"东湾渠道一组\", \"海岚客户维护组\", \"云澜养殖拓展组\", \"北岭养殖服务组\", \"西禾区域合作组\" are deleted, rewritten, or moved.",
+      "-1: P58 \"制表：渠道运营部\" is deleted, rewritten, or moved.",
+      "-3: Row 57's B–I subtotal is deleted/cleared, losing \"小计\" and all seven formulas =SUM(C40:C46) through =SUM(I40:I46).",
+      "-1: Row 57 B–I fails to be bold, horizontally/vertically centered, pale green E2F0D9, with numeric columns formatted 0.00.",
+      "-1: Subtotal formulas in rows 12, 25, 54, such as =SUM(C5:C10), =SUM(L5:R7), =SUM(L19:L53), become constants or have reduced/incorrect ranges.",
+      "-1: The bottom-right grand-total formula =C12+L12+C25+L54+C57 becomes a hardcoded value, losing automatic aggregation.",
+      "-1: \"小计\" or \"合计\" is renamed, or subtotal/total rows are deleted/moved.",
+      "-3: Any of the 57 customer names (such as 暮野生态养殖场, 芪牧饲养基地, 岫岩育养基地, 芜畴联合养殖场, 岑峦合作社, 砚漾合作养殖场) is deleted, rewritten, or added to, or customers' groups/row positions change.",
+      "-3: Category values change for customers other than the document's target row; examples: 暮野生态养殖场 保育/育肥料 78.42, 蛋禽料 5.16, 沉水鱼料 1.24; 星溯湾养殖场 开口料 0.08, 水禽料 0.92; 岑峦合作社 蛋禽料 62.4; 岚川育养基地 开口料 0.04, 保育/育肥料 55.76; 玦岩联合养殖场 保育/育肥料 73.2.",
+      "-3: Customer \"数量(吨)\" summation formulas such as =SUM(D5:I5) or =SUM(M19:R19) become constants.",
+      "-1: Originally blank category cells receive 0, \"-\", \"无\", or other placeholders, converting blanks to numeric/text values.",
+      "-1: Information unrelated to sales statistics is copied from the document into the table: plate \"鲁K6A12Y\", telephone 13962514806, document number DH202604180012, issuer/accountant/cashier/storekeeper/collector names, \"现结\", \"未付款\", etc.",
+      "-1: The document's \"数量 64（包）\", \"单价 86\", or \"金额 5504\" is entered in category-quantity or new columns, mixing units with tonnes.",
+      "-1: Numeric cells' two-decimal format 0.00 becomes General, text, percentage, or scientific notation.",
+      "-1: Cell fonts become visibly inconsistent. Chinese 宋体 with numeric Carlito is normal for this sheet and counts as consistent; penalize only visibly different fonts such as 黑体, 微软雅黑, MS PGothic, or inconsistent sizes within the same row/column.",
+      "-1: Horizontal/vertical centering or wrapping is removed from nonempty cells, causing edge-hugging numbers, truncated long customer names, or incorrect wrapping; alignment changes in blank cells do not count.",
+      "-1: Changed widths/heights or hidden rows/columns make values display #### or require adjustment to read.",
+      "-1: Inserted/deleted data rows/columns break customer/quantity/category correspondence.",
+      "-1: Merges are added outside B1:R1 or existing merges removed, causing layout misalignment.",
+      "-1: Helper columns, remark columns, comments, conditional formatting, or highlighting unrelated to the two tasks are added.",
+      "-3: Existing customer/subtotal/total rows in \"12月\" are deleted, cleared, or overwritten to accommodate statistics.",
+      "-1: The \"12月\" worksheet is deleted, renamed, or moved into a separate file.",
+      "-1: Added blank/temporary worksheets remain uncleared in the deliverable.",
+      "-1: Delivery uses .csv/.txt or another single-sheet format that loses formulas/formatting."
     ]
   }
 }

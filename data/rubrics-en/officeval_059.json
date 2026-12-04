@@ -1,27 +1,41 @@
 {
   "id": "officeval_059",
-  "instruction": "Insert the PPT into the “Project Introduction Materials” section of the Word document. Clicking the PPT in the document must automatically navigate to the PPT.",
+  "instruction": "Insert the PPT into the “项目介绍材料” section of the Word document. Clicking the PPT in the document must automatically navigate to the PPT.",
   "rubrics": {
     "dim1": [
-      "The deliverable is in .docx format and can be opened normally.",
-      "The inserted PPT must not be merely a regular screenshot, static image, or non-clickable text.",
-      "The document body, tables, and inserted PPT object must all remain editable; the entire document page or entire table must not be converted into an image.",
-      "The document has none of the following issues: it cannot be opened, pages are missing, tables are severely misaligned, text overlaps extensively, page numbers are missing, the PPT link is broken, or clicking the object has no effect."
+      "The deliverable is 1 Word document (.docx) that opens normally, and the PPT embedded in its \"项目介绍材料\" row also opens normally. If either the Word document or the embedded PPT cannot open, the total completion score is immediately 0."
     ],
     "dim2": [
-      "+5: Corresponding content cell for “Project Introduction Materials” on page 4: Insert a PPT object, PPT icon, or PPT link object into the application-content cell to the right of “Project Introduction Materials” on page 4, positioned within the right-hand cell of that row. The displayed filename, icon title, or link text of the inserted object contains “Tidal Art Realm MR Co-creation Program” or “Project Introduction Materials PPT,” allowing the user to clearly identify the object in the document as the project introduction PPT.",
-      "+5: PPT hyperlink click functionality on page 4: Single-clicking or double-clicking the PPT object in Word automatically opens the “Tidal Art Realm MR Co-creation Program.pptx” file or navigates to the playback/editing interface for that PPT. The PPT opened by clicking is “Tidal Art Realm MR Co-creation Program,” and its first or title slide contains project introduction content such as “Tidal Art Realm MR Co-creation Program” and “Reconstructing the Regional Cultural Experience through Coastal Handcrafts, Interactive Storytelling, and Digital Performances.”",
-      "+1: Editability of the PPT hyperlink object on page 4: The PPT hyperlink portion can be selected, moved, resized, or relinked independently; it is not merely an image displaying a screenshot of the PPT’s first slide that cannot be clicked.",
-      "+3: PPT hyperlink display style: In the “Project Introduction Materials” cell on page 4, it is displayed as a PowerPoint icon, file icon, embedded-object icon, or underlined hyperlink text. The icon or link is appropriately sized and does not cover the “Project Introduction Materials” section text. If displayed as an icon object, it is centered within the cell to the right of “Project Introduction Materials” and does not extend beyond the cell boundaries; if displayed as link text, the text uses the Chinese font size Xiaowu or approximately Xiaowu, the full link text is displayed, and it does not extend beyond the cell boundaries.",
-      "+5: PPT file embedding or attachment method: If an embedded object is used, the Word file contains the PPT object internally, and the PPT can still be opened after the Word file is moved; if an external link is used, the delivery package also contains “Tidal Art Realm MR Co-creation Program.pptx,” and the link path is a relative path or a usable path within the same directory.",
-      "-5: The Project Application Form on pages 2 through 4 is an image or a non-editable object.",
-      "-1: The PPT hyperlink in the Word document covers the “Social Value” section text or the “Project Introduction Materials” text.",
-      "-1: The PPT hyperlink in the Word document extends beyond the table’s right boundary or the page’s right margin.",
-      "-1: A blank page has been added to the document, and the blank area exceeds 80% of the page height.",
-      "-1: The page number is missing from any page among pages 1 through 4 of the document.",
-      "-1: The header text is missing from any page among pages 1 through 4 of the document.",
-      "-1: The bottom border of the final row of the Project Application Form on page 5 is missing, or the table structure is broken.",
-      "-1: The document contains large red arrows, screenshot boxes, comment boxes, or explanatory text unrelated to the task."
+      "+5: The \"申报内容\" cell on the right of the \"项目介绍材料\" row contains a true embedded object: w:object contains o:OLEObject with Type=\"Embed\", not \"Link\". The complete PPT bytes are stored inside the document package as a .bin or .pptx part under word/embeddings/. After copying the Word document alone to another directory or computer, double-clicking still opens the PPT, without depending on a same-named .pptx file in the same directory.",
+      "+5: The embedded payload is a complete, usable .pptx presentation, approximately 12.18MB / 12,182,755 bytes, with 18 slides and the first-slide text \"青梧谷灵 / MR共创计划 / 以滨星手作、互动叙事与数字展演，重构区域文化体验\". It opens directly after extraction with all slides and content intact, rather than being an empty shell, reduced reconstruction, or replacement containing only a contents slide.",
+      "+5: Double-clicking the object in the document automatically opens this PPT. ProgID is Package (OLE Package) or PowerPoint.Show.12; ShapeID, ObjectID, and r:id correspond correctly to the relationships; document.xml.rels contains both oleObject and image relationships; and [Content_Types].xml declares the embedded-part and preview-image extensions, such as bin/emf. Activating the object in Word/WPS does not report \"对象不可用\" or \"无法启动源应用程序\".",
+      "+3: The embedded object is displayed as an icon (DrawAspect=\"Icon\"), using the standard orange vector PowerPoint-presentation icon with the Chinese filename \"青梧谷灵MR共创计划.pptx\" beneath it, matching Word's Insert Object → Display as icon result.",
+      "+3: The object is inserted in the correct location: the right-side \"申报内容\" cell of the application's final row, whose left label is \"项目介绍材料\", rather than in body text at the document end, a header/footer, a new row, or a new page.",
+      "+3: The object fits the cell: width 2.5–4cm and height 2–3cm, approximately 70–115pt×56–85pt, scaled proportionally without distortion. It is fully visible within the 12.2cm-wide application-content column, without extending outside the cell or covering the C9D6DF borders.",
+      "+3: Object layout is consistent with the table. It is horizontally centered; its containing paragraph retains the application-content column's Noto Serif CJK SC, 9-point, nonbold character formatting; the cell retains whitespace formed by 3 or more empty paragraphs; and a fixed row height does not collapse the row and clip the icon.",
+      "+3: After insertion, the application's final row is not split across pages by the object's added height, and no blank page is added to the document.",
+      "-3: The PPT is inserted as a linked object (o:OLEObject Type=\"Link\") or through INCLUDEPICTURE / a field link, is not actually stored in the document package, and fails outside its particular path.",
+      "-3: The deliverable is a .zip, .rar, or other archive that must be extracted to obtain a usable document, rather than directly delivering a .docx file.",
+      "-1: The Word filename is changed, for example by adding \"_已插入PPT\" or \"_含PPT附件\", instead of retaining \"青梧谷灵MR共创计划_项目申报书.docx\".",
+      "-3: The accompanying or embedded presentation is renamed, such as to \"××MR共创计划_项目介绍材料.pptx\", or its bytes are altered so it no longer matches \"青梧谷灵MR共创计划.pptx\" (12,182,755 bytes), causing disagreement between the icon label, document reference, and actual delivered PPT.",
+      "-5: The project name is not \"青梧谷灵 MR 共创计划\" at any of four locations: the cover's second-line main title, the heading above the table on page two, the application content in the \"项目名称\" row, and the right side of the header. The full header should be \"青梧谷灵 MR 共创计划 · 项目申报书\", Noto Sans CJK SC, 9 points, with a thin single BFBFBF line beneath.",
+      "-3: The cover's third-line subtitle is not \"以滨星手作、互动叙事与数字展演，重构区域文化体验\".",
+      "-3: Unrequested text is added to the \"项目介绍材料\" cell, such as a separate body-text line repeating the PPT filename, \"说明：可双击上方 PPT 图标打开嵌入文件……\", \"需与同名 PPT 放在同一文件夹\", or similar usage instructions or prerequisites; or added text does not match the application-content column's Noto Serif CJK SC, 9-point, nonbold formatting, for example using 宋体, 10/10.5 points, or bold.",
+      "-3: In addition to the embedded object, a hyperlink to an external .pptx in the same directory is inserted (TargetMode=\"External\"), and clicking it fails when the document is circulated alone or renamed.",
+      "-3: The icon is not the standard vector PowerPoint-presentation icon. Any of the following triggers the penalty: a custom-drawn illustration such as a monitor plus arrow box; overlapping or clipped text inside the icon; an English label such as \"Project Intro\"; or substitution of a PNG/JPG bitmap that becomes blurred or jagged when enlarged for printing.",
+      "-3: The application's row/column structure is changed from 25 rows and 2 columns through inserted or deleted rows, merged cells, or adjusted column widths, disrupting the left-column width of 4.2cm and right-column width of 12.2cm.",
+      "-3: Names or body content for any of the 24 application items are deleted, altered, abbreviated, rewritten, or reordered: 项目名称, 项目类别, 申报方向, 项目定位, 项目背景, 痛点分析, 建设目标, 建设内容, 产品体系, 目标客群, 体验流程, 技术路线, 技术选型, 竞争优势, 差异化能力, 商业模式, 资金使用方向, 资源整合, 团队配置, 实施计划, 风险控制, 预期成果, 社会价值, and 项目介绍材料.",
+      "-1: Header-row labels \"申报事项\" and \"申报内容\" do not have a dark-blue 1F4E79 background and white, bold, 10.5-point Noto Sans CJK SC centered text.",
+      "-1: The cover's first line \"项目申报书\" is not Noto Sans CJK SC, 28 points, bold, 1F4E79, and centered.",
+      "-1: The three-block line \"文化科技融合／沉浸式文旅／共创工坊\" has changed text, 11-point bold 1F4E79 text styling, or EAF4F2 / D9EAF7 / EAF4F2 background fills.",
+      "-1: The lines \"申报单位：__________________________\" and \"申报日期：2026 年 5 月\" do not use centered Noto Serif CJK SC, 12 points, or the underline length or date text is changed.",
+      "-1: Left-column application labels, including \"项目介绍材料\", do not use Noto Serif CJK SC, 9.5 points, bold, 1F4E79, centered, with alternating EAF4F2 / F7FBFA backgrounds; the final \"项目介绍材料\" label should have D9EAF7 fill.",
+      "-1: Right-column application body text does not use Noto Serif CJK SC, 9 points, with alternating FFFFFF / FBFBFB backgrounds, FFFFFF in the final row, and 0 paragraph spacing after.",
+      "-1: Table border colors are changed—internal borders C9D6DF at 0.5 points and the final row's top border 1F4E79 at 1 point—or cell margins are no longer 0.21cm.",
+      "-1: Page setup is changed from portrait A4, 21cm×29.7cm, with margins 2.2cm top, 2.0cm bottom, and 2.3cm left and right.",
+      "-1: The centered footer page-number field \"第 X 页\" is deleted, changed to static numbers, or has its Noto Serif CJK SC, 9-point, 666666 formatting altered.",
+      "-1: Unrequested pages, appendix pages, back cover, table of contents, or chapter headings are added.",
+      "-1: Temporary placeholders remain in the document, such as uncleared prompts \"待补充\", \"此处插入PPT\", or \"见附件\"."
     ]
   }
 }

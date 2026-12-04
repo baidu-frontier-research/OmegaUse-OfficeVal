@@ -1,21 +1,47 @@
 {
   "id": "officeval_084",
-  "instruction": "Could you create a macro button?\nIn the first workbook, create a macro button so that clicking the “Print Credit Slip” button outlined by the red box in the image directly selects the designated area (an area similar to the one shown in the image) in the third Transfer Credit Slip workbook and opens Print Preview.",
+  "instruction": "Could you create a macro button?\nIn the first worksheet, “支票明细”, of the attached workbook, create a macro button so that clicking the “打印进帐单” button outlined by the red box in the image directly selects the designated area (an area similar to the one shown in the image) in the third worksheet, “划拨进账单”, and opens Print Preview.",
   "rubrics": {
     "dim1": [
-      "The delivered file is in .xlsm or .xlsx format and can be opened normally.",
-      "The delivered file retains the first data worksheet and the “Transfer Credit Slip” worksheet."
+      "Deliver 1 macro-enabled workbook (.xlsm) that opens normally. Cells in its three worksheets are individually selectable/editable, and macro code can be viewed/modified in the VBA editor. If the file is damaged, prompts that it needs repair, is delivered as macro-incapable .xlsx making buttons/macros unusable, converts worksheet content to images, or has widespread layout corruption/missing content, the total completion score is immediately 0."
     ],
     "dim2": [
-      "+5: Current-row identification logic on the “Check Details” data worksheet: Before clicking the “Print Credit Slip” button, the user selects the row containing any business record in the data table. The macro can identify the corresponding paying organization, account number, amount, date, and other data from that row and use them for display in or printing of the “Transfer Credit Slip” table area.",
-      "+3: Selected-row prompt behavior on the “Check Details” data worksheet: When the button is clicked, if the active cell is not within a valid data row, the macro can display a prompt or stop execution. The prompt contains “Please select a data row,” “Please select the record to print,” or similar wording; it must not directly print a blank slip.",
-      "+5: Selected slip area in the “Transfer Credit Slip” table: After the macro runs, it automatically selects the slip area in the Transfer Credit Slip worksheet. The selected area covers the date at the top; the paying organization, account number, account-opening bank, amount in words, payment acceptance status, fee type, verification type, and corresponding sequence number on the left; and the amount in figures. These correspond to F1:I1, B2：H2, B3:H3, B4:H4, B5:H6, B7, B8:G8, B9:G9, W2, and N6:T6 in the “Transfer Credit Slip” table, with the source being columns A:I of the “Check Details” worksheet. The content on the right, including the “Payee Organization” in the middle section, payee account number, bank name, and purpose description, remains unchanged.",
-      "+5: Print area setting for the “Transfer Credit Slip” table: After the macro runs, it sets the print area to the slip area. The print area is B1:W9 or a cell range covering the complete slip frame; it must not print only a partial amount area, a blank area, or a large blank portion of the entire worksheet.",
-      "-5: The first data worksheet does not contain a clickable “Print Credit Slip” button or control.",
-      "-5: The workbook does not contain a worksheet whose name includes “Transfer Credit Slip.”",
-      "-1: Any two of the following color categories are missing from the Transfer Credit Slip area: the light-yellow area on the left, the dark-green area at the upper right, and the light-blue area at the bottom.",
-      "-1: Transfer Credit Slip verification text: Text such as “Public Lighting Maintenance Fee” and “Slip Verification” in the lower-left area of the slip has been deleted or moved to the top of the slip.",
-      "-1: In the “Check Details” workbook, the width of the “Settlement Account” column exceeds 30 characters or is less than 10 characters."
+      "+1: The deliverable is a macro-enabled workbook whose extension matches its internal content type, with no repair prompt in Excel.",
+      "+5: The workbook contains a VBA project (xl/vbaProject.bin) that loads normally, with complete readable/editable macro code.",
+      "+3: Macros use VBA procedures, not Excel 4.0 macro sheets (XLM) or other methods disabled by default in current Excel that fail when clicked.",
+      "+3: A button at P2:R2 on \"支票明细\" has a caption containing \"打印\" and \"进帐单/进账单\", matching the illustrated red box. The button is newly added or its existing broken macro assignment is repaired; merely retaining an unchanged button that errors on clicking earns no credit.",
+      "+3: The button has a click-macro assignment targeting a procedure that actually exists within the workbook, and clicking no longer reports that macro '按钮3995_单击' cannot be found.",
+      "+3: The macro locates \"划拨进账单\" by worksheet name, not solely an error-prone index such as Sheet3, and activates/selects it before preview so that the preview shows that sheet rather than whichever sheet is active.",
+      "+1: If the target worksheet is hidden, the macro unhides it before preview and restores its hidden state afterward.",
+      "+5: Clicking the button opens PrintPreview rather than directly sending output to a printer.",
+      "+3: Preview is limited to the form area (from A1 through approximately U8/W9), covering the F1:I1 date line; B2:H4 payer, settlement account, and banking institution; B5 uppercase amount; J6:T6 digit-by-digit amount; B7 \"无承付\"; B8:B9 purpose/verification method; and I2:T4 payee information. It does not print the whole worksheet or extraneous blank rows/columns.",
+      "+3: Before preview, the macro explicitly sets the print area or corrects a defined name to the range matching the red box (划拨进账单!$A$1:$U$8 or $A$1:$W$9). Merely retaining preexisting settings without setting them in the macro or correcting the range earns no credit.",
+      "+1: Preview uses A4 paper and shows the entire form on one page rather than splitting it across pages.",
+      "+3: The macro handles errors: missing target sheets, user cancellation, etc. produce a prompt or safe exit, without interruption by VBA runtime errors.",
+      "+1: The macro is a parameterless public Sub with a readable name such as \"打印预览划拨进账单\", making it easy to inspect/reassign.",
+      "-1: The visible button caption is changed from \"打印\" and \"进帐单\". Retain the character \"帐\", not wording such as \"打印进账单\"; spaces and splitting across two lines are disregarded.",
+      "-1: Button-text formatting changes from bold 宋体 10 pt, horizontally/vertically centered, or a fill/border is added to the control.",
+      "-1: The button's Print Object property is changed so it prints with the worksheet; the button graphic should not appear in printed output.",
+      "-1: The button is moved/enlarged to obscure headers P1 \"附件张数\", Q1 \"票据张数\", R1 \"打印序号\", or the serial value in S1.",
+      "-3: Extra worksheets are inserted (such as an Excel 4.0 macro sheet named \"打印宏\" or a veryHidden sheet), increasing the count from 3 to 4 or more.",
+      "-1: A hidden custom name pointing to macro-sheet cells, such as \"按钮3995_单击\", is added, or existing name \"填写!Print_Area = $A$1:$U$14\" is deleted/changed.",
+      "-1: Worksheet names/order change from \"支票明细\", \"填写\", \"划拨进账单\", or code names Sheet1/Sheet2/Sheet3 change.",
+      "-3: \"支票明细\" content changes (formula expressions may differ, but resulting values must agree), such as J1 \"月公共能源服务结算明细\", O1 settlement date 2026-04-18, A2:O2 headers (序号/经办人/缴费单位/结算账号/开户机构/票据编号/结算金额/单价/使用量/票据金额/附件/票据号/结算日期), or attachment/document count totals in P3/Q3.",
+      "-3: Values in \"划拨进账单\" change (formulas may differ but values must agree): B2/B3/B4 payer, settlement account, and banking institution for the current print serial; B5 uppercase amount; J6:T6 digit-by-digit amount; F7 document number; B8/B9 purpose/verification method; or settlement year/month/day in F1/H1.",
+      "-1: W2 on \"划拨进账单\" no longer obtains the print serial from 支票明细!$S$1, disconnecting the form from the current serial and previewing a different record.",
+      "-1: Fixed text in \"划拨进账单\" changes, such as I2 \"砾恒综合后勤服务部\", I3 \"6274 1802 0065 3918\", I4 \"华城商业银行云湖支行\", B7 \"无承付\", or H8 \"7620 4381 0296 1150  汀序园区综合服务费\".",
+      "-3: \"填写\" content changes (formulas may differ but values must agree), such as the instructions beginning at A18, \"使用说明：在浅蓝色区域输入用户编号，并在淡橙色区域填写相应内容；\"单价\"用鼠标点选即可。输入完毕后请在打印页中打印输出。\", or E3's payer value for the corresponding record.",
+      "-1: New demonstration/test content is written into any worksheet, including instructions, test data, or helper rows/columns.",
+      "-3: \"划拨进账单\" fills/fonts change: B2:H6 and B7:G9 must be pale yellow FEF3C7; I2:T4 dark green 0F766E with bold white text; J6:T6 and H8:T9 pale blue; W2 dark green with bold white text and a bottom border; body font 宋体.",
+      "-1: Any of the 17 merged ranges on \"划拨进账单\" is split/changed: F1:G1, H1:I1, B2:H2, I2:T2, B3:H3, I3:T3, B4:H4, I4:T4, B5:H6, D7:E7, F7:G7, J7:K7, L7:O7, P7:T7, B8:G8, B9:G9, H8:T9.",
+      "-1: \"划拨进账单\" row heights change from row 1: 33; row 2: 15; row 4: 16.5; row 5: 7.5; row 6: 19.5; row 7: 17.25; row 8: 18.",
+      "-1: \"划拨进账单\" column widths change from A 12.125, B 7.5, C 4.5, D 3, G 3.375, H 15.5, I 2, J 1.75, K 2, M 2.125, N 2, U 9.",
+      "-1: \"划拨进账单\" margins change from left 0.52, right 0, top 0.079, bottom 0 inches, and header/footer margins 0.",
+      "-1: \"支票明细\" dimensions change from row 1 height 29.25, row 2 height 30.75, detail rows 24, summary area 12; column widths A 4.875, B 7.892, C 23.625, D 23.625, E 23.625, F/G/H 8.5, I 12.625, J 5, K 8.875, L 10.75, M 5.125, N 8, O 14.6, P 2.25, Q 2.5, R 6, S 12.625, T 7, U 4.375. Column-width rounding differences within 0.01 characters are allowed, meaning identical values in Excel's Column Width dialog suffice. Also penalize changed header fills: A2:O2 dark green with bold white text, P1:S2 pale yellow FDE68A, I1/O1 dark blue 164E63.",
+      "-1: The number of data-validation rules on \"支票明细\" changes from 4, such as adding a personnel-name dropdown in column B \"经办人\" or losing column J \"单价\" dropdown \"2.05,2.84,2.28\".",
+      "-1: The \"Ignore Error—List Data Validation\" setting for 支票明细 A1:IV1513 is deleted.",
+      "-1: Freeze panes on \"支票明细\" change from freezing the first column and first two rows (xSplit=1, ySplit=2).",
+      "-1: The saved active worksheet changes to \"划拨进账单\" or another sheet, so opening the file no longer lands directly on \"支票明细\"."
     ]
   }
 }

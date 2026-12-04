@@ -3,13 +3,32 @@
   "instruction": "I want to create a statistical chart like the one shown in the image, but without any connecting lines. The horizontal axis should cover ages 11–20, and the vertical axis should cover 0–200 cm with intervals of 50. Above the chart, create a Height Statistics Table for Ages 11–20 (with data that can be entered directly). I also want the chart below to automatically display data points as soon as data is entered into the table.",
   "rubrics": {
     "dim1": [
-      "The deliverable file is in .xlsx or .xlsm format and can be opened normally."
+      "The deliverable is 1 Excel workbook (.xlsx; .xlsm is also accepted) that opens normally. The statistical table consists of native cells that can be selected and filled in directly, and the statistical chart is an editable native chart object, not a pasted screenshot/image or a pseudo-chart drawn with text. If corruption, missing content even after repair on opening, static-image charts, widespread formula errors (#REF!/#VALUE!/#NAME?), or severe layout problems such as extensive overlapping/obscured content or missing text make it unusable, the total completion score is immediately 0."
     ],
     "dim2": [
-      "+3: A data table titled “Height Statistics Table for Ages 11–20” or an equivalent title is created at the top of the worksheet, and the ages in the table cover 11, 12, 13, 14, 15, 16, 17, 18, 19, and 20. The height statistics table includes a directly editable height/cm data row or column, with a corresponding editable height input cell for each of the 10 ages. An editable Excel chart based on the height statistics table is created below. After the height data corresponding to any age is modified, the corresponding data point in the chart updates automatically.",
-      "+5: The chart’s horizontal-axis arrow indicates age, the scale range covers ages 11–20, and the horizontal-axis labels show 11, 12, 13, 14, 15, 16, 17, 18, 19, and 20, or equivalent consecutive age tick marks. The vertical-axis arrow indicates height/cm, with a minimum value of 0 or close to 0 and a maximum value of 200 cm or close to 200 cm; the major unit of the vertical axis is 50 cm, displaying 0, 50, 100, 150, and 200, or a tick-mark effect close to this interval.",
-      "+5: The chart displays only data points, with no lines connecting them.",
-      "+1: The chart has a title containing text such as “Height,” “Statistical Chart,” or “Growth Record” that explains the purpose of the chart."
+      "+3: The layout places the statistical table above the statistical chart, following the request to add a statistical table above it. The chart has an appropriate size, is fully visible, and does not obscure the table or explanatory text.",
+      "+3: The deliverable is ready to use without requiring the user to maintain intermediate helper data. Any helper columns or tables must be on a separate worksheet or in genuinely hidden rows or columns; concealing data with white text or placing it beneath a chart does not count. Helper data must not interfere with filling in the main table.",
+      "+1: The table has a title conveying \"11-20 岁身高统计表\", a height-statistics table for ages 11–20.",
+      "+3: The \"年龄\" row contains all 10 ages, 11, 12, …, 20, in the correct order.",
+      "+3: There is a \"身高/cm\" data row with 10 fillable cells, corresponding individually to the ages.",
+      "+3: Height cells are delivered blank so the user can enter data directly without first clearing sample or placeholder values.",
+      "+1: The table has basic formatting such as borders and centered content, and row heights and column widths fully display \"年龄\", \"身高/cm\", and numeric values without truncation.",
+      "+1: The height input area has no restrictions or prompts that contradict \"0-200cm\", such as a data-validation upper bound below 200, allowing only integers, or prompt wording stating a different range. The location identified by any input prompt matches the actual layout.",
+      "+3: The chart is an XY scatter chart showing only data markers, with no lines connecting the points, meeting the request for no connecting line. The series line must explicitly be set to \"No line\"; selecting a scatter subtype without disabling the series line does not count, because office software may still draw connecting lines.",
+      "+1: Data points use clearly visible markers, such as dots, with discernible color and size close to the input image's appearance.",
+      "+1: Each data point has a label showing its height value, following the input image's use of labels such as 128, 134, and so on.",
+      "+1: The chart has a title conveying \"11～20 岁身高统计图\", a height-statistics chart for ages 11–20.",
+      "+3: The horizontal age axis has minimum 11, maximum 20, and major unit 1, with all 10 age ticks from 11 through 20 present.",
+      "+3: The vertical height axis has minimum 0 and maximum 200, meeting the \"0-200cm\" vertical-axis requirement.",
+      "+1: The vertical axis has major unit 50, creating divisions at 0/50/100/150/200, one division per 50.",
+      "+1: The horizontal axis has the title \"年龄\".",
+      "+1: The vertical axis has the title \"身高/cm\", showing the unit cm.",
+      "+1: The plot area has major gridlines to help read data-point positions, following the dashed grid in the input image.",
+      "+5: The chart's Y-value series directly references the table's height-cell range. Entering data in the table immediately makes the corresponding data points appear automatically, without manually changing the chart's data source.",
+      "+3: The chart's X-value series references the table's age-cell range rather than a hard-coded constant array. Ages and heights correspond strictly by their row or column positions.",
+      "+3: Unfilled height cells do not create false data points with value 0 or points along the bottom axis. Empty values are displayed as gaps or suppressed using NA() or formulas.",
+      "+3: All 10 ages are included in the linked range. Filling in any individual age or any combination of ages correctly displays the corresponding data points; consecutive or complete input is not required.",
+      "+1: The workbook uses automatic recalculation, and the chart refreshes immediately after data entry without requiring F9 or reopening the file."
     ]
   }
 }

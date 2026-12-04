@@ -1,6 +1,6 @@
 {
   "id": "officeval_059",
-  "instruction": "Insert the PPT into the “Project Introduction Materials” section of the Word document. Clicking the PPT in the document must automatically navigate to the PPT.",
+  "instruction": "Insert the PPT into the “项目介绍材料” section of the Word document. Clicking the PPT in the document must automatically navigate to the PPT.",
   "operation_intent": "Other",
   "domain": "Business Operations",
   "human_labor_time": 35,

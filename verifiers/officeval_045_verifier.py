@@ -928,13 +928,18 @@ def _evaluate_impl(file_path, result):
     # ②字节数分别为 528884 / 240792 / 262362③分辨率仍为 360×720 竖版。
     # 与办公软件对齐：读 ppt/media/*.mp4 原始字节 + moov/trak/tkhd 的宽高。
     ok04 = len(vids) == 3
+    seen = set()
     for v in vids:
         m = v["media"]
         base = MEDIA_BASE.get(m["md5"])
         if base is None or m["len"] != base[1]:
             ok04 = False
-        elif m["dims"] is not None and m["dims"] != (360, 720):
-            ok04 = False
+        else:
+            seen.add(base[0])
+            if m["dims"] is not None and m["dims"] != (360, 720):
+                ok04 = False
+    # 三段须分别命中 clean / timer / gumcare，缺一或多用同一段都不得分
+    ok04 = ok04 and seen == set(MEDIA_ORDER)
     results.append(("+5：" if ok04 else "+0：")
                    + "三段嵌入视频与所给素材字节完全一致（分别为 528884 字节、"
                      "240792 字节、262362 字节），未被重新编码、未改变 360×720 竖版"

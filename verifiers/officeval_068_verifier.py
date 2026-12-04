@@ -24,6 +24,7 @@ import os
 import re
 import sys
 import json
+import difflib
 import zipfile
 import colorsys
 import collections
@@ -751,9 +752,14 @@ def _score(pkg, file_path, dir_path, result):
          "异常：%s" % ('；'.join(a12_bad) or '无'))
 
     # ==================== 维度2：减分项 ====================
+    pen_max_deltas = []
+
     def pen(delta, rule, violated, detail=""):
         results.append("%s：%s" % (("%d" % delta) if violated else "-0", rule))
         details.append(detail)
+        pen_max_deltas.append(delta)
+
+    covered_text_pages = set()
 
     # -3：页面上不得有"PDF原第N页""PPT原第N页"一类标注页面来源的附加文字
     prov = []
@@ -775,17 +781,23 @@ def _score(pkg, file_path, dir_path, result):
 
     # -3：首页须保留署名"通信保障研究组"
     sign_bad = ('通信保障研究组' not in ptext.get(1, ''))
+    if sign_bad:
+        covered_text_pages.add(1)
     pen(-3, "首页不满足在\"应急有线人工通信保障网\"\"定义、场景、价值与台站体系解析\"下方保留署名\"通信保障研究组\"",
         sign_bad, "首页署名=%s" % ('缺失' if sign_bad else '已保留'))
 
     # -1：首页不得新增"稳定""可控""可恢复""2026"等标签文字
     p1 = ptext.get(1, '')
     add_tag = [t for t in ('稳定', '可控', '可恢复', '2026') if t in p1]
+    if add_tag:
+        covered_text_pages.add(1)
     pen(-1, "首页不满足除\"应急有线人工通信保障网\"\"定义、场景、价值与台站体系解析\"\"通信保障研究组\"外无新增的\"稳定\"\"可控\"\"可恢复\"\"2026\"等标签文字",
         bool(add_tag), "新增标签=%s" % (add_tag or '无'))
 
     # -3："典型设备组成"页副标题须为指定文案
     sub8_bad = ('用自绘图形替代实拍设备保持表达一致' not in ptext.get(8, ''))
+    if sub8_bad:
+        covered_text_pages.add(8)
     pen(-3, "\"典型设备组成\"页副标题不满足文字为\"用自绘图形替代实拍设备，保持表达一致\"",
         sub8_bad, "第8页副标题=%s" % ('已被改写或缺失' if sub8_bad else '与要求一致'))
 
@@ -794,6 +806,7 @@ def _score(pkg, file_path, dir_path, result):
     for t in ADDED_HEADINGS:
         hp = [i for i in pages if t in ptext[i]]
         if hp:
+            covered_text_pages.update(hp)
             add_head.append('"%s"(第%s页)' % (t, hp[0]))
     pen(-3, "各页不满足无新增的\"四个部分构成完整汇报框架\"\"协作说明\"\"运行说明\"\"操作说明\"\"快捷键\"\"会场窗口能力\"等原本不存在的说明文字与小标题",
         bool(add_head), "新增说明文字%d处：%s" % (len(add_head), '；'.join(add_head[:4]) or '无'))
@@ -804,6 +817,8 @@ def _score(pkg, file_path, dir_path, result):
         k = _norm(sp['text'])
         if COVER_SPLIT_PAIR[0] in k and COVER_SPLIT_PAIR[1] in k:
             merged.append(sp['text'][:26])
+    if merged:
+        covered_text_pages.add(9)
     pen(-1, "\"云岚调度坐席平台\"封面页不满足其副标题与\"登录\"\"接续\"\"会议\"\"回呼\"四项标签分行独立呈现，被合并为以\"｜\"分隔的单行",
         bool(merged), "合并成一行的文本框=%s" % (merged[:1] or '无'))
 
@@ -853,6 +868,8 @@ def _score(pkg, file_path, dir_path, result):
     def keep(spec, rule):
         pg, tokens = spec
         miss = has_all(pg, tokens) if pg <= n else list(tokens)
+        if miss:
+            covered_text_pages.add(pg)
         pen(-1, rule, bool(miss),
             "第%d页缺失%d处：%s" % (pg, len(miss), '、'.join(miss[:5]) or '无'))
 
@@ -867,6 +884,7 @@ def _score(pkg, file_path, dir_path, result):
     for pg, tokens in KEEP_P56:
         m = has_all(pg, tokens) if pg <= n else list(tokens)
         if m:
+            covered_text_pages.add(pg)
             miss56.append('第%d页缺%s' % (pg, '、'.join(m[:4])))
     pen(-1, "\"03 核心能力价值（一）（二）\"两页不满足保留副标题\"强调可用、可控、可审计\"\"让应急联络有顺序、有冗余、有恢复路径\"及\"稳定性\"\"可控性\"\"优先级调度\"\"快速恢复\"\"低依赖运行\"\"易培训维护\"六个能力条目",
         bool(miss56), "；".join(miss56) or '两页文案齐备')
@@ -888,6 +906,7 @@ def _score(pkg, file_path, dir_path, result):
 
     furn_bad = [i for i in AGENT_BODY_PAGES
                 if i <= n and not all(f in ptext[i] for f in FURNITURE)]
+    covered_text_pages.update(furn_bad)
     pen(-1, "操作介绍各页不满足保留眉标\"操作培训\"字样与页脚\"云岚调度坐席平台\"字样",
         bool(furn_bad), "缺眉标或页脚的页面：%s" % (furn_bad or '无'))
 
@@ -895,13 +914,102 @@ def _score(pkg, file_path, dir_path, result):
     for t in DELETED_BODY_TOKENS:
         hp = [i for i in pages if t in ptext[i]]
         if hp:
+            covered_text_pages.update(hp)
             moved.append('"%s"(第%d页)' % (t, hp[0]))
     pen(-1, "被删除的三页内容不满足未被并入其他页面，出现将删除页文字挪入保留页的情况",
         bool(moved), "挪入保留页的删除页文案%d处：%s"
         % (len(moved), '；'.join(moved[:4]) or '无'))
 
+    # 通用判定门槛 4：上述条目未单独列出的文字改动（改写、缩写、概括、调换语序、错别字）
+    # 每处计 -1，同一页最多计 -1；已被上述某条覆盖的改动不再重复扣分。
+    def _strip_furniture_and_digits(s):
+        out = s or ''
+        for f in FURNITURE:
+            out = out.replace(f, '')
+        return ''.join(ch for ch in out if not ch.isdigit())
+
+    def _try_source_page_texts():
+        """若同目录/上级/task_files 中存在真实原始操作介绍 .pptx（非 LFS 指针），抽取各页原稿文字。"""
+        ref_map = {}
+        search_dirs = [dir_path, os.path.dirname(os.path.abspath(dir_path))]
+        repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        search_dirs.append(os.path.join(repo_root, 'data_res', 'bench_data', 'task_files', 'officeval_068'))
+        src_pptx = None
+        for d in search_dirs:
+            if not d or not os.path.isdir(d):
+                continue
+            cand = os.path.join(d, '综合调度坐席系统操作介绍.pptx')
+            if os.path.isfile(cand) and os.path.getsize(cand) > 1024 and zipfile.is_zipfile(cand):
+                if os.path.abspath(cand) != os.path.abspath(file_path):
+                    src_pptx = cand
+                    break
+        if src_pptx:
+            try:
+                spkg = _Package(src_pptx)
+                try:
+                    sparts = spkg.slide_parts()
+                    # 原 PPT 18 页删第 13/16/18 页（1-based），剩余 15 页依次映射到目标第 9-23 页
+                    keep_src = [idx for idx in range(1, len(sparts) + 1) if idx not in (13, 16, 18)]
+                    for tgt_pg, src_idx in zip(AGENT_PAGES, keep_src):
+                        sroot = spkg.xml(sparts[src_idx - 1])
+                        ssch = spkg.clr_scheme(sparts[src_idx - 1])
+                        sshapes = _shapes(sroot, ssch)
+                        ssegs = [sp['text'] for sp in sshapes] + _table_texts(sroot)
+                        ref_map[tgt_pg] = _norm(''.join(ssegs))
+                finally:
+                    spkg.close()
+            except Exception:
+                pass
+        return ref_map
+
+    src_page_texts = _try_source_page_texts()
+    _PLACEHOLDER_PAT = re.compile(r'(\ufffd|\?{3,}|待补充|此处省略|[（(]略[）)]|详见原稿|以下略)')
+    _OPS_UNCOVERED_PAGES = frozenset({12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23})
+    _P9_COVER_TOKENS = ('云岚调度坐席平台', '操作介绍与值守流程',
+                        '面向调度中心服务热线园区值守等场景', '登录', '接续', '会议', '回呼')
+
+    uncovered_edits = []
+    for i in range(1, min(n, SLIDE_TOTAL) + 1):
+        if i in covered_text_pages:
+            continue
+        reasons = []
+        raw_page = ''.join(sp['text'] for sp in shapes[i])
+        m_ph = _PLACEHOLDER_PAT.search(raw_page)
+        if m_ph:
+            reasons.append('含占位/省略/乱码文字"%s"' % m_ph.group(0))
+        miss_anchors = [t for t in ORDER_ANCHORS.get(i, []) if t not in ptext[i]]
+        if miss_anchors:
+            reasons.append('标题/核心文案被改写或错字（缺"%s"）' % '、'.join(miss_anchors[:2]))
+        if i == 9:
+            miss_p9 = [t for t in _P9_COVER_TOKENS if t not in ptext[i]]
+            if miss_p9:
+                reasons.append('操作介绍封面文案被改写或缺失（缺"%s"）' % '、'.join(miss_p9[:3]))
+        if i in _OPS_UNCOVERED_PAGES and not miss_anchors:
+            body_rem = _strip_furniture_and_digits(ptext[i])
+            for anc in ORDER_ANCHORS.get(i, []):
+                body_rem = body_rem.replace(anc, '')
+            if len(body_rem) < 12:
+                reasons.append('正文说明文字被删减或过度缩写（仅余 %d 字）' % len(body_rem))
+        if i in src_page_texts and not reasons:
+            ref_body = _strip_furniture_and_digits(src_page_texts[i])
+            got_body = _strip_furniture_and_digits(ptext[i])
+            if ref_body:
+                ratio = difflib.SequenceMatcher(None, ref_body, got_body, autojunk=False).ratio()
+                if ratio < 0.92:
+                    reasons.append('与原稿正文文字相似度仅 %.1f%%（疑似改写/缩写/错别字）' % (ratio * 100))
+        if reasons:
+            uncovered_edits.append((i, reasons[0]))
+
+    if uncovered_edits:
+        for pg, why in uncovered_edits:
+            pen(-1, "第%d页存在未单独列出的文字改动（改写、缩写、概括、调换语序、错别字），同一页最多计 -1" % pg,
+                True, "第%d页：%s" % (pg, why))
+    else:
+        pen(-1, "上述条目未单独列出的文字改动（改写、缩写、概括、调换语序、错别字），每处计 -1，同一页最多计 -1",
+            False, "25页未检出上述条目之外的文字改写、缩写或错别字")
+
     # ==================== 汇总 ====================
-    order = list(_MAX_DELTAS_ORDER) + list(_PENALTY_DELTAS_ORDER)
+    order = list(_MAX_DELTAS_ORDER) + pen_max_deltas
     if len(results) != len(order):
         raise RuntimeError("评分项数量与满分表不一致：results=%d, order=%d"
                            % (len(results), len(order)))

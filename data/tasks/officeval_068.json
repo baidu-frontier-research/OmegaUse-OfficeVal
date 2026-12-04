@@ -1,6 +1,6 @@
 {
   "id": "officeval_068",
-  "instruction": "我现在要把两个文件合在一起后修改一下，把“综合调度坐席系统操作介绍”ppt里的第13/16/18页删掉不用了，之后把“综合调度坐席系统操作介绍”ppt剩余的页面放在第二个PDF的第8页后面，最后给我一个做好的PPT文件。所有PPT颜色排版统一用浅蓝色，都做成可编辑的",
+  "instruction": "我现在要把两个文件合在一起后修改一下，把“综合调度坐席系统操作介绍”ppt里的第13/16/18页删掉不用了，之后把“综合调度坐席系统操作介绍”ppt剩余的页面放在第二个PDF的第8页后面，最后给我一个做好的PPT文件。所有PPT页面背景及字体改为蓝色系，都做成可编辑的",
   "operation_intent": "Restructure",
   "domain": "Engineering & Technology",
   "human_labor_time": 125,

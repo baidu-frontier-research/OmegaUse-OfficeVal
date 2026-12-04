@@ -12,6 +12,7 @@ import zlib
 import base64
 import zipfile
 import traceback
+from xml.etree import ElementTree as ET
 from pptx import Presentation
 try:
     from PIL import Image
@@ -1697,22 +1698,43 @@ def _evaluate_impl(file_path, dir_path, result):
             if re.search(r"<p:(anim|animEffect|animMotion|animRot|animScale|"
                          r"animClr)\b", xml):
                 bad = True
-        core = zf.read("docProps/core.xml").decode("utf-8", "ignore") \
-            if "docProps/core.xml" in names else ""
-        custom = zf.read("docProps/custom.xml").decode("utf-8", "ignore") \
-            if "docProps/custom.xml" in names else ""
+        core_present = "docProps/core.xml" in names
+        core_bytes = zf.read("docProps/core.xml") if core_present else None
+        custom_bytes = zf.read("docProps/custom.xml") \
+            if "docProps/custom.xml" in names else None
     results.append(("-1：" if bad else "-0：") +
                    "给照片加了指令未要求的旋转角度、厚描边、阴影、外发光、艺术效果、圆角裁剪"
                    "或动画、超链接、触发动作")
 
     # 28 文档属性标题被改写或新增无关自定义属性（-1）
-    m = re.search(r"<dc:title>(.*?)</dc:title>", core, re.S)
-    bad = (m.group(1).strip() if m else "") != DOC_TITLE
-    props = set(re.findall(r'name="([^"]+)"', custom))
+    #     按命名空间解析 XML，不依赖前缀写法、属性顺序或字符引用形式；
+    #     发布源文件的 core.xml 不含标题，部件存在但标题为空不扣分
+    def _xml_root(blob):
+        try:
+            return ET.fromstring(blob) if blob else None
+        except ET.ParseError:
+            return None
+
+    DC_NS = "http://purl.org/dc/elements/1.1/"
+    CORE_NS = "http://schemas.openxmlformats.org/package/2006/metadata/core-properties"
+    core_root = _xml_root(core_bytes)
+    title = ""
+    if core_root is not None:
+        node = core_root.find("{%s}title" % DC_NS)
+        if node is not None:
+            title = (node.text or "").strip()
+    bad = (not core_present) or (core_root is None) \
+        or (core_root.tag != "{%s}coreProperties" % CORE_NS) \
+        or (bool(title) and title != DOC_TITLE)
+    custom_root = _xml_root(custom_bytes)
+    props = set()
+    if custom_root is not None:
+        props = {el.get("name") for el in custom_root.iter() if el.get("name")}
     if props - set(CUSTOM_PROPS):
         bad = True
     results.append(("-1：" if bad else "-0：") +
-                   "文档属性中的标题\"高效移动平台技术方案\"被改写，或新增了与本次排版无关的自定义属性")
+                   "文档属性部件缺失或根节点无效，或文档属性中的标题被改写为无关值，"
+                   "或新增了与本次排版无关的自定义属性")
 
     # ------------------------------------------------------------------
     # 把 results 反解为结构化 dim2_items

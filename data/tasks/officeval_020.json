@@ -8,8 +8,8 @@
   "price_source": "estimated_price",
   "origin_files": [
     {
-      "url": "https://huggingface.co/datasets/baidu-frontier-research/OmegaUse-OfficeVal/resolve/main/task_files/officeval_020/image_001.png",
-      "dest": "image_001.png"
+      "url": "https://huggingface.co/datasets/baidu-frontier-research/OmegaUse-OfficeVal/resolve/main/task_files/officeval_020/C80674AD42770A58D8600BF8994E0C14.jpg",
+      "dest": "C80674AD42770A58D8600BF8994E0C14.jpg"
     },
     {
       "url": "https://huggingface.co/datasets/baidu-frontier-research/OmegaUse-OfficeVal/resolve/main/task_files/officeval_020/《浅赏叙事古文，读懂处世道理》.docx",

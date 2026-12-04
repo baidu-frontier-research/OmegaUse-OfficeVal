@@ -3,15 +3,31 @@
   "instruction": "Please reformat the questions in the PDF:\n1. Keep the clarity unchanged.\n2. Straighten any tilted text so that it is horizontal.\n3. Format the questions with one line of spacing between questions.\nUse A4 pages and remove the large blank area at the top.",
   "rubrics": {
     "dim1": [
-      "The deliverable is in .pdf format and can be opened normally."
+      "The file opens normally, is in .pdf format, shows no corruption warning, has no password restriction on opening or printing, and displays every page correctly, without black pages, garbled pages, or completely blank pages."
     ],
     "dim2": [
-      "+5: Text areas on all pages: Skew correction is completed, and the baselines of the question body text remain horizontal; the skew angle is kept within ±0.5 degrees of horizontal, with no entire lines visibly sloping upward or downward. All horizontal table lines and the horizontal axes of statistical charts are basically parallel to the top edge of the page, with a skew angle no greater than ±0.5 degrees.",
-      "+3: Top areas of all pages: The top of each A4 page has no blank area exceeding 10% of the page.",
-      "+5: Adjacent question areas: Retain vertical spacing of approximately one line of body-text height; questions neither touch nor have a large blank area between them.",
-      "-5: Three or more pages are not A4 portrait pages.",
-      "-3: On three or more pages, content is close to the page edges, posing a risk of being cut off when printed.",
-      "-5: Any one page is more than 30% blank, is a black page, has an inverted page orientation, or requires manual rotation."
+      "+5: On every page, for any complete line of body text, the line joining the centers of its first and last characters forms an angle of no more than 0.3 degrees with the top edge of the paper; every page meets this requirement.",
+      "+5: The body text is upright overall. On every page, the overall tilt of the body-text area is no more than 0.4 degrees, and no glyphs anywhere in the document are italic, artificially slanted, or deformed by skewing.",
+      "+5: The gap between the bottom edge of the text in the last option of a question and the top edge of the next question number is between 0.5 and 1.5 times that page's line height. Check the gaps between questions 113 and 114, and between questions 118 and 120. If those locations fall across page boundaries, use the first two pairs of questions in the document that have consecutive numbers and appear on the same page instead.",
+      "+3: All horizontal and vertical table borders, and all horizontal and vertical chart axes, form angles of no more than 0.4 degrees with the paper edges.",
+      "+3: Every page is A4, 210×297mm, in portrait orientation. The top edge of the uppermost content on each page is no more than 3cm from the top paper edge, and the maximum difference in this distance across pages is no more than 1cm, with no exceptions.",
+      "+1: The distance from the leftmost text or border on each page to the left paper edge differs by no more than 5mm across pages and is at least 5mm on every page; ignore isolated specks.",
+      "−5: The body text is neither vector text that can be selected and copied normally nor an image with a resolution of at least 500dpi when calculated at the actual page dimensions.",
+      "−5: Any question has fewer than the four options A, B, C, and D.",
+      "−3: In a chart at least 20mm in both width and height, internal data labels have blurred, merged strokes, mosaic blocks, or illegible characters when viewed at 200% zoom.",
+      "−3: The upper and lower parts of stacked structures such as fractions, superscripts, and subscripts are horizontally misaligned, overlap each other, or are detached from the baseline of their line.",
+      "−3: A table title is neither in the table's first row nor within the five lines of text preceding its top edge in reading order; across a page boundary, continue searching at the end of the preceding page. Alternatively, a chart at least 20mm in both width and height has no title within five lines of text outward from either its top or its bottom edge. A title centered horizontally on either the paper or the chart counts as a title for the chart.",
+      "−3: A table has header cells horizontally misaligned with their data columns, interrupted or missing borders, or inconsistent alignment of numbers within the same column.",
+      "−3: A table or figure is split across two pages, and the latter page neither repeats the table header nor marks it with \"续表\".",
+      "−3: The maximum difference between the left edges of the first lines of the material paragraphs exceeds 0.5 Chinese-character widths.",
+      "−3: Text is scaled nonproportionally: at the same font size, the width-to-height ratio of Chinese characters deviates from 1:1 by more than 3%, making them stretched or flattened.",
+      "−3: The horizontal center of the inked text in the line with the largest font size differs from the horizontal center of the paper by more than 3mm, or that line is not bold; or heading lines of the same font size have starting positions differing by more than 3mm. Here, heading lines are short standalone lines outside tables, larger than body text, with no sentence-final punctuation; exclude centered lines. Also deduct if subheadings have exactly the same font size and weight as body text, with no distinction.",
+      "−3: The page contains added elements unrelated to its layout, including watermarks, wording such as \"由 XX 转换\" or \"由 XX 生成\", software logos, or comment boxes.",
+      "−3: There are pages with completely duplicated layout content, or completely blank pages.",
+      "−3: An image smaller than a full page and at least 20mm in both width and height has a background within its rectangular extent that differs from the page background, has an outer border, or contains no content.",
+      "−1: Among adjacent Chinese characters of the same font size on the same line, the maximum difference in center-to-center spacing exceeds 0.3 Chinese-character widths, or character bounding boxes overlap.",
+      "−1: For the four options of a single question, the range of the differences between the starting positions of consecutive options exceeds 6mm.",
+      "−1: For any question, the distance between the bottom edge of the final line of its stem and the top edge of the first following content—the first option's text or an inline image between the stem and that option—exceeds 0.5 times the page's line height."
     ]
   }
 }

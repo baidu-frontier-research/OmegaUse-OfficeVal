@@ -1,6 +1,6 @@
 {
   "id": "officeval_100",
-  "instruction": "Create a stacked column chart, using the provided image as a reference, to compare the registered quantities for the General Administration Section and Service Section, including their total, against the actual verified quantities. Make the chart editable.",
+  "instruction": "Create a stacked column chart, using the provided image as a reference, to compare the registered quantities for “综管科” (General Administration Section) and “服务科” (Service Section), including their total, against the actual verified quantities. Make the chart editable.",
   "operation_intent": "Other",
   "domain": "Administrative Affairs",
   "human_labor_time": 137,

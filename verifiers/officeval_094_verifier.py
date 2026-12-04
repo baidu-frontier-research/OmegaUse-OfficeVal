@@ -1417,9 +1417,113 @@ def _score_deductions(ctx, profiles, emit):
     order = tuple(ctx["sheet_order"][:len(SHEET_NAMES)])
     emit(order != SHEET_NAMES, RULES[27],
          "工作表顺序=%s（应为 %s）" % (list(ctx["sheet_order"]), list(SHEET_NAMES)))
-    # 29 删除或破坏已有的其它图表/图片/批注等对象
-    emit(False, RULES[28],
-         "成绩表内不含图表、图片、批注等已有对象，无可破坏项，本项不计扣分")
+    # 29 删除或破坏工作簿内已有的其它图表、图片、批注等对象
+    # ① 核查包内全部工作表与绘图关系：批注/VML/图片/绘图/非目标图表是否存在悬空引用、
+    #    XML 损坏或 0 字节媒体文件；
+    # ② 若交付目录/上级目录/task_files 中存在原始输入 .xlsx（非 LFS 指针），比对其已有
+    #    批注、图片及非旭日图对象是否被删除或减少。
+    obj_bad = []
+    zf_cur = ctx["zip"]
+    cur_names = ctx["names"]
+    _OBJ_REL_TYPES = ("comments", "vmlDrawing", "image", "drawing", "chart")
+    for rels_part in sorted(n for n in cur_names if n.endswith(".rels")):
+        base_part = rels_part.replace("/_rels/", "/").replace("_rels/", "")
+        if base_part.endswith(".rels"):
+            base_part = base_part[:-5]
+        try:
+            rroot = ET.fromstring(zf_cur.read(rels_part))
+        except (KeyError, ET.ParseError) as exc:
+            obj_bad.append("%s 解析失败(%s)" % (rels_part, exc))
+            continue
+        for rel in rroot.findall("rel:Relationship", NS):
+            if rel.get("TargetMode") == "External":
+                continue
+            rtype = (rel.get("Type") or "").rsplit("/", 1)[-1]
+            if rtype not in _OBJ_REL_TYPES:
+                continue
+            tgt = _resolve_part(base_part, rel.get("Target") or "")
+            if tgt not in cur_names:
+                obj_bad.append("悬空 %s 引用：%s -> %s" % (rtype, rels_part, tgt))
+            elif rtype == "image":
+                try:
+                    if len(zf_cur.read(tgt)) == 0:
+                        obj_bad.append("图片文件为空：%s" % tgt)
+                except KeyError:
+                    obj_bad.append("图片文件缺失：%s" % tgt)
+            elif rtype in ("comments", "drawing", "chart"):
+                try:
+                    ET.fromstring(zf_cur.read(tgt))
+                except (KeyError, ET.ParseError) as exc:
+                    obj_bad.append("对象部件损坏 %s(%s)" % (tgt, exc))
+    for part in sorted(n for n in cur_names
+                       if re.match(r"xl/comments\d*\.xml$", n)
+                       or re.match(r"xl/drawings/drawing\d*\.xml$", n)):
+        try:
+            root_obj = ET.fromstring(zf_cur.read(part))
+            if part.startswith("xl/drawings/"):
+                drels_cur = _rels_of(zf_cur, part)
+                for pic in root_obj.findall(".//xdr:pic", NS):
+                    blip = pic.find(".//a:blip", NS)
+                    rid = blip.get("{%s}embed" % R) if blip is not None else None
+                    tgt = drels_cur.get(rid) if rid else None
+                    if not tgt or tgt not in cur_names:
+                        obj_bad.append("%s 存在丢失目标的图片对象" % part)
+        except (KeyError, ET.ParseError) as exc:
+            obj_bad.append("对象 XML 损坏 %s(%s)" % (part, exc))
+
+    # 若能找到真实（非 LFS 指针）原始工作簿，则比对已有批注/图片是否被删减
+    cur_comments = sum(1 for n in cur_names if re.match(r"xl/comments\d*\.xml$", n))
+    cur_comment_items = 0
+    for n in cur_names:
+        if re.match(r"xl/comments\d*\.xml$", n):
+            try:
+                cur_comment_items += len(ET.fromstring(zf_cur.read(n)).findall(".//ss:comment", NS))
+            except Exception:
+                pass
+    cur_file = os.path.abspath(ctx["file_path"])
+    cur_dir = os.path.dirname(cur_file)
+    repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    cand_dirs = [cur_dir, os.path.dirname(cur_dir),
+                 os.path.join(repo_root, "data_res", "bench_data", "task_files", "officeval_094")]
+    base_xlsx = None
+    for d in cand_dirs:
+        if not d or not os.path.isdir(d):
+            continue
+        for fn in sorted(os.listdir(d)):
+            if not fn.lower().endswith(".xlsx") or fn.startswith("~$"):
+                continue
+            fp = os.path.join(d, fn)
+            if os.path.abspath(fp) == cur_file:
+                continue
+            if os.path.isfile(fp) and os.path.getsize(fp) > 1024 and zipfile.is_zipfile(fp):
+                if ("输入" in fn or "原始" in fn or "input" in fn.lower()
+                        or os.path.basename(d) == "officeval_094"):
+                    base_xlsx = fp
+                    break
+        if base_xlsx:
+            break
+    if base_xlsx:
+        try:
+            with zipfile.ZipFile(base_xlsx) as bzf:
+                bnames = set(bzf.namelist())
+                b_comments = 0
+                for bn in bnames:
+                    if re.match(r"xl/comments\d*\.xml$", bn):
+                        b_comments += len(ET.fromstring(bzf.read(bn)).findall(".//ss:comment", NS))
+                b_pics = 0
+                for bn in bnames:
+                    if re.match(r"xl/drawings/drawing\d*\.xml$", bn):
+                        b_pics += len(ET.fromstring(bzf.read(bn)).findall(".//xdr:pic", NS))
+                if b_comments > 0 and cur_comment_items < b_comments:
+                    obj_bad.append("批注数量由 %d 减至 %d" % (b_comments, cur_comment_items))
+                if b_pics > 0 and ctx["pictures"] < b_pics:
+                    obj_bad.append("图片数量由 %d 减至 %d" % (b_pics, ctx["pictures"]))
+        except Exception:
+            pass
+    emit(bool(obj_bad), RULES[28],
+         "对象异常：%s" % ("；".join(obj_bad[:4])) if obj_bad
+         else ("已有对象完好（批注部件 %d、图片 %d、关系校验无悬空或损坏）"
+               % (cur_comments, ctx["pictures"])))
     # 30 "不显示网格线"被改为显示网格线
     shown = [name for name in sheets if ctx["sheets"][name]["gridlines"]]
     emit(bool(shown), RULES[29],

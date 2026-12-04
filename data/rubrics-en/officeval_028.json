@@ -1,16 +1,44 @@
 {
   "id": "officeval_028",
-  "instruction": "The tables in the document are missing borders, and some tables are also missing headings. Requirements:\n1. Add all missing borders to every table in the document.\n2. Align the text in vertically adjacent cells of the table shown in the image.\n3. At the locations circled in red in the image, add, from left to right in order, “Start Time,” “Professional and Technical Personnel Category,” “Guidance Content,” and “Guidance Status,” with one heading per cell and each heading corresponding to its specific content.",
+  "instruction": "The tables in the document are missing borders, and some tables are also missing headings. Requirements:\n1. Add all missing borders to every table in the document.\n2. Align the text in vertically adjacent cells of the table shown in the image.\n3. At the locations circled in red in the image, add, from left to right in order, “起始时间”, “专业技术人员类别”, “指导内容”, and “指导情况”, with one heading per cell and each heading corresponding to its specific content.",
   "rubrics": {
     "dim1": [
-      "The deliverable is in .docx format and can be opened, edited, saved, and printed normally."
+      "Deliver 1 Word document (.docx) that opens normally without a content-problem/repair prompt; if corrupted and unable to open, the total completion score is immediately 0."
     ],
     "dim2": [
-      "+3: For the 1st through 20th tables in the document, all four outer border lines—top, bottom, left, and right—are displayed continuously. For the internal horizontal lines of the 1st through 20th tables in the document, there is a continuous border between every pair of vertically adjacent cells. For the internal vertical lines of the 1st through 20th tables in the document, there is a continuous border between every pair of horizontally adjacent cells. The line style is uniformly a single solid line, without mixing dashed, dotted, or double lines. Use black or dark gray lines with a uniform, clearly visible line width, recommended to be approximately 0.5 to 1 pt.",
-      "+3: The table on page 5 has a total of ten rows. Add the text “Start Time,” “Professional and Technical Personnel Category,” “Guidance Content,” and “Guidance Status” to the second, third, fourth, and fifth cells of the sixth row, respectively, using SimSun at Chinese font size No. 5. Center the text horizontally and vertically within each cell, with all text fully visible and not overlapping the borders.",
-      "+5: In the table on page 5, the second column width is 1.64cm throughout, the third column width is 3.18cm throughout, the fourth column width is 7.94cm throughout, and the fifth-cell column width is 2.22cm throughout.",
-      "-5: The tables in the document are converted to images or covered with screenshots, making the content uneditable.",
-      "-3: The document is not 25 pages long, or it contains unrelated blank pages, comments, revision marks, or temporary explanatory text."
+      "+5: Complete all internal horizontal/vertical rules in the merged \"国内外进修情况／指导研究生和专业技术人员进修情况\" table, closing all outer borders. Every cell in both sections has visible borders without gaps.",
+      "+5: Complete all internal horizontal/vertical rules and the missing bottom outer border of \"获现职称以来获奖情况\", 20 rows, leaving a fully closed grid without gaps.",
+      "+3: Complete all internal horizontal rules and close all outer borders of \"获现职称以来完成发包承揽关系甲乙方项目的专业技术工作及取得的业绩成果\", 18 rows.",
+      "+3: Complete all internal horizontal/vertical rules and close outer borders of \"获现职称之前主要专业技术工作及取得的业绩成果情况\", 12 rows.",
+      "+3: Complete all internal horizontal rules and close outer borders of \"获现职称以来撰写的主要论文、著作\", 11 rows.",
+      "+3: Complete all internal horizontal rules and close outer borders of \"二、学 术 会 议 宣 读 的 论 文\", 11 rows.",
+      "+1: Complete internal horizontal rules and close outer borders of \"获现职称以来完成继续教育任务情况\".",
+      "+1: Complete internal horizontal rules and close outer borders of \"获现职称以来独立完成的专业技术工作及取得的业绩成果情况\" and its continuation tables, including the 6-row table with \"2022.02至2022.11\" and the following 5-row table.",
+      "+1: Complete internal horizontal rules of \"获现职称以来多方(多人)合作完成的专业技术工作及取得的业绩成果\" and its continuation, the 6-row table and following 5-row table, including the continuation's missing bottom border.",
+      "+3: All 20 tables have a uniform single-solid border style and thickness, such as 0.5 points / sz=4 or 0.75 points / sz=6. No table's borders are visibly thicker/thinner, and no dashed, double, or dotted styles are mixed in.",
+      "+1: After borders are completed, no blank strip cells only 23 twips, approximately 0.04cm, high remain. Delete such placeholder rows or enlarge them to hold one text line, rather than creating extra thin cells pressed against data rows.",
+      "+5: The 5 column widths in \"指导研究生和专业技术人员进修情况\" match the 5 columns in \"国内外进修情况\" above column by column, for example uniformly 821/1339/1800/4501/1259 twips, with vertical borders continuous and aligned. Eliminate the two misaligned width schemes 1229/931/1800/4500/1260 and 1229/1840/1567/2879/2205.",
+      "+3: Cell text in the rows \"2023.10至2024.06\", \"2024.06至2024.06\", and \"2025.05至2025.05\" is vertically centered (vAlign=center), matching \"起止时间\", \"国别、省别、单位\", \"学 习 内 容\", and \"学 时\" above. All 4 cells in a row have equal numbers of leading empty paragraphs, with no cell pushed by extras; neighboring cell text shares a horizontal line.",
+      "+1: Body text in both sections has consistent font, size, bold, and horizontal alignment: 宋体, same size, nonbold, centered. \"青禾市人才服务园  南粤人力资源发展协会\" and \"青禾市人才会议中心 第六届区域医院运营交流会  南粤医院管理研究会\" are not justified, and \"经辅导，职工晋升正高级1名、副高级3名、中级10名、初级19名。\" is not uniquely bold.",
+      "+5: Fill the formerly blank whole row to the right of \"指导研究生和专业技术人员进修情况\" with \"起始时间\", \"专业技术人员类别\", \"指导内容\", \"指导情况\", left to right, one heading per cell, without omissions, reversed order, two headings in one cell, or headings outside the section.",
+      "+3: The 4 headings are directly above their corresponding columns: \"起始时间\" above \"2023.10至2024.06\"; \"专业技术人员类别\" above \"医院专业技术人员\"; \"指导内容\" above \"职称申报与职业发展规划\"; \"指导情况\" above \"经辅导，职工晋升副高级4名、中级8名、初级18名；学历提升本科11名、专科6名。\".",
+      "+1: All 4 headings are horizontally and vertically centered in their cells.",
+      "+1: The 4 headings' font, size, and bold match \"起止时间\", \"国别、省别、单位\", \"学 习 内 容\", and \"学 时\" in the same table.",
+      "+1: That heading row changes from a 23-twip (approximately 0.04cm) strip to a height fully displaying headings, ≥340 twips / 0.6cm or an automatically expanding At least height. None of the 4 headings is flattened, clipped, or pushed outside borders.",
+      "-5: The number after \"身  份  证  号  码\" on the first page is not \"454045777852124578\".",
+      "-5: The 8 work-history entries' \"在何地、何单位从事何工作\" or \"证明人\" values are rewritten. Employers/roles must remain \"青禾市菟乌教育咨询有限公司综合办公室人事专员\", \"青禾市图荼人才服务有限公司招聘专员\", \"青禾市鸣齐企业管理咨询有限公司人力资源项目岗\", \"南岭人力资源服务有限公司珠海分公司薪酬专员\", \"青禾市远裄物流服务有限公司人力资源部绩效管理岗\", \"青禾市清湾城市服务有限公司人力资源部培训与员工关系岗\", \"青禾市公共事务服务中心历任组织人事岗、综合管理组负责人\", \"青禾市仁好医院人力资源科人事管理岗\"; witnesses must remain \"陈娅锶\", \"赵顾钚\", \"赵顾钚\", \"周锻域\", \"罗静依\", \"许安珃\", \"贺明鱼\", \"林远夯\".",
+      "-3: The workplace name is rewritten: after \"工   作   单   位\" on the first page or in the first table's \"现工作单位\" cell, it is not \"青禾市仁好医院\".",
+      "-3: The 6 award records' project/awarding-department pairs differ from \"青禾市青年人才培养计划／青禾市人才发展服务中心\", \"青禾市组织效能改进案例评选／青禾市企业管理促进中心\", \"青禾市公共服务数据治理专项／青禾市公共事务管理办公室\", \"区域医疗机构行政管理人才培养计划／青禾市卫生事业发展中心\", \"医务社会工作专业支持人才库／青禾市卫生事业发展中心\", \"青禾市医院运营评估专家库成员／青禾市医院管理研究中心\".",
+      "-3: The three training-record organizations under \"国内外进修情况\" differ from \"青禾市南粤职业发展学院\", \"青禾市人才服务园  南粤人力资源发展协会\", and \"青禾市人才会议中心 第六届区域医院运营交流会  南粤医院管理研究会\".",
+      "-3: In \"获现职称以来独立完成的专业技术工作及取得的业绩成果情况\", the \"2022.02至2022.11\" row's \"完成情况\" cell is not \"完成\"; clearing or deleting existing data also incurs the deduction.",
+      "-3: The ID photo in the rightmost cell of the first table's first row is no longer the original word/media/image1.jpeg, 5685 bytes: it is replaced, re-encoded/compressed changing byte size, or stretched to a different aspect ratio.",
+      "-1: Unrelated first-table information is rewritten: birthplace must be \"青禾市香洲区\"; current administrative role/date \"人力资源主任 2025-08-15\"; school for \"2004.09至2007.06\" \"青禾市清皖中学\"; issuers for \"2019.03至2019.06\" and \"2021.05至2021.08\" \"青禾市社会服务中心\" and \"青禾市卫生管理培训中心\". Also preserve \"姓 名／梁景川\", \"性别／男\", \"出生年月／1988.03\", \"民族／汉族\", \"政治面貌／中共党员\", \"最高学历／大学本科\", \"最高学位／学士学位\", \"参加工作时间／2012-7-02\", \"现职称／中级经济师\", \"取得时间／2015-11-15\", \"现职称取得方式／考试\", \"现职称发证单位／岭南省专业技术资格评价中心\", and \"2007.09至2011.06／南粤财经大学／劳动与社会保障\".",
+      "-1: Organization names elsewhere change: \"专业技术人员类别\" in the \"2023.10至2024.06\" row must remain \"青禾市仁好医院（研究生约24名）\"; work content for \"2015.05至2015.06\" must remain \"作为项目主管，修订青禾市远裄物流服务有限公司考勤、休假与加班管理制度。\"; publisher/editor for \"医院人力资源数据治理与薪酬核算协同机制研究\" must remain \"铧曳公共服务研究中心／公共治理实务编辑部\".",
+      "-1: The vertical \"国内外进修情况\" label does not display its 7 characters individually top to bottom, in bold 宋体, centered.",
+      "-1: Text in the final row's four cells \"专业实践能力考试成绩（属于考评结合专业方需填写）\", \"64\", \"考试时间\", \"2024-07-06\" changes, or columns are added/deleted.",
+      "-1: Originally complete borders in the first table, \"主要工作简历\", \"本人承诺\", \"单  位  考  核  及  综  合  评  价\", \"评前公示情况\", \"委  托  评  审  审  核\", \"评委会办公室审核意见\", or \"评审结果公示\" become dashed/double or are removed, or their widths/merges are rearranged.",
+      "-1: Unrequested tracked changes (w:ins/w:del), comments, extra text-box annotations, or prompts such as \"修正版\" / \"已补齐\" are added, or mandatory protection is enabled, changing w:documentProtection's w:enforcement from 0 to 1 so editing requires unprotecting first.",
+      "-1: The 127 body paragraphs outside tables are added, removed, or changed, altering the text, count, or order of items such as \"申报评审（表二）\", \"广东省职称评审表\", \"姓             名                            梁景川\", \"现      职     称    工商管理专业中级经济师职称\", \"申   报   职   称        人力资源管理专业高级经济师职称\", or \"填   表   时   间            2026年2月18日\"."
     ]
   }
 }

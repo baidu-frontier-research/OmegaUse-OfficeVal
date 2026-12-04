@@ -1,6 +1,6 @@
 {
   "id": "officeval_064",
-  "instruction": "I do not have time to work on this right now. Please place these 12 photos precisely, in order, in the blank areas below the content in the “Core Technologies” PPT, with three photos in each frame. On the first page, arrange one large photo on top and two small photos below; on the second page, arrange two small photos on the left and one large photo on the right. It would be best to also add a light blue border around the title.",
+  "instruction": "I do not have time to work on this right now. Please place these 12 photos precisely, in order, in the blank areas below the content in the “核心技术” PPT, with three photos in each frame. On the first page, arrange one large photo on top and two small photos below; on the second page, arrange two small photos on the left and one large photo on the right. It would be best to also add a light blue border around the title.",
   "operation_intent": "Restructure",
   "domain": "Engineering & Technology",
   "human_labor_time": 77,

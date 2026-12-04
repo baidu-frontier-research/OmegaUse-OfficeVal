@@ -1,23 +1,46 @@
 {
   "id": "officeval_098",
-  "instruction": "Create a chart using the overall mean attention score (4.11) as the reference line for the vertical axis and the overall mean experience score (3.63) as the reference line for the horizontal axis, and plot an Importance-Satisfaction Quadrant Chart. Text within the chart must follow charting standards: Chinese text must use SimSun in Chinese size Small Five (or 9 pt); English text and numbers must use Times New Roman in Chinese size Small Five. Charts with numeric coordinate labels must indicate the coordinate units.",
+  "instruction": "Create a chart using the overall mean attention score (4.11) as the reference line for the vertical axis and the overall mean experience score (3.63) as the reference line for the horizontal axis, and plot a “重要性-满意度象限图” (Importance-Satisfaction Quadrant Chart). Text within the chart must follow charting standards: Chinese text must use SimSun in Chinese size Small Five (or 9 pt); English text and numbers must use Times New Roman in Chinese size Small Five. Charts with numeric coordinate labels must indicate the coordinate units.",
   "rubrics": {
     "dim1": [
-      "The deliverable must be in .xlsx or .xlsm format, and the file must open normally."
+      "The file opens normally and is a valid .xlsx or .xlsm.",
+      "Opening gives no repair prompt and the chart renders normally.",
+      "The workbook contains a complete data table with dimension-name, mean-attention, and mean-experience columns, including 20 dimension rows and 1 overall-mean row.",
+      "The chart is an editable chart object, not an image.",
+      "Chart references point to valid ranges within this workbook, without #REF! or external links."
     ],
     "dim2": [
-      "+1: Chart data source: The chart uses A2:C21, comprising 20 indicator records, as the plotting data source; the data in column A, “Evaluation Dimension,” are the indicator names, the data in column B are the mean attention scores, and the data in column C are the mean experience scores.",
-      "+5: Chart type: The newly added chart is an Importance-Satisfaction Quadrant Chart, plotted as an XY scatter chart or an equivalent two-dimensional coordinate scatter chart. The horizontal and vertical axes intersect at the center of the chart as the dividing lines for the four quadrants. It is not a pie chart, column chart, line chart, or radar chart.",
-      "+5: Chart reference lines: The chart contains 1 vertical reference line and 1 horizontal reference line; the vertical-axis reference line corresponds to the overall mean experience score of 4.11, and the horizontal-axis reference line corresponds to the overall mean attention score of 3.63. The two lines span the entire chart and divide it into 4 quadrants.",
-      "+1: Chart axes: The horizontal axis represents “Experience” or “Mean Experience,” and the vertical axis represents “Attention” or “Mean Attention.” The horizontal and vertical axes are oriented correctly, and their meanings are not swapped.",
-      "+1: Number of scatter points: The chart displays a total of 20 scatter points, corresponding one-to-one with A2:A21, which contains the identifiers of the 20 evaluation dimensions.",
-      "+1: Chart data positions: The horizontal and vertical coordinates of each scatter point correspond respectively to the values in C2:C21 and B2:B21, and the point positions are substantially consistent with the source data.",
-      "+1: Chart labels: All 20 scatter points have identifiable data labels. The label content consists of question numbers Q6-Q25, allowing the evaluation dimensions to be distinguished.",
-      "+1: Chart title: The chart includes a title containing “Importance-Satisfaction Quadrant Chart,” clearly indicating the chart's purpose.",
-      "+1: Fonts for text in the chart: The chart title, axis titles, Chinese data labels, Chinese legend, or Chinese explanatory text use SimSun in Chinese size Small Five or 9 pt.",
-      "+1: “Fonts for English text and numbers in the chart: English text, Arabic numerals, axis tick-label numbers, mean values, Q question numbers, and similar content in the chart use Times New Roman in Chinese size Small Five or 9 pt.",
-      "+1: Chart axis units: Both the horizontal-axis title and the vertical-axis title indicate units, such as “Mean Experience (points)” and “Mean Attention (points),” or equivalent wording.",
-      "+1: Chart layout: The chart is placed to the right of the source data table, below it, or in another blank area, and does not cover the main data area A1:C22 by more than 30%."
+      "+1: The chart is an XY scatter plot.",
+      "+5: The horizontal axis references mean experience in Sheet1 column C, and the vertical axis mean attention in column B.",
+      "+1: All 20 dimensions Q6–Q25 appear, without omissions/extras; the overall mean is not plotted as a point.",
+      "+5: Every point has a directly identifiable dimension-name label.",
+      "+1: The chart title is \"重要性-满意度象限图\".",
+      "+3: A horizontal reference line spans the entire plot at attention exactly 4.11.",
+      "+3: A vertical reference line spans the entire plot at experience exactly 3.63.",
+      "+1: Reference lines are generated through axis crossings or cell-referenced helper series, not hand-drawn, with distinguishable colors/widths.",
+      "+5: The two axes themselves intersect at experience 3.63 and attention 4.11, dividing the plot into four true quadrants, each containing data points.",
+      "+3: Both axes' limits are manually set; horizontal span is no more than 1.23 and vertical span no more than 1.77, spreading points throughout the four quadrants.",
+      "+5: Apart from the two axes, there are no major/minor gridlines, plot-area border, point-connecting lines, trendlines, error bars, secondary axes, or hand-drawn lines/shapes. Quadrants contain only tick marks, point markers, and data labels.",
+      "+3: Chinese in tick labels, data labels, and both axis titles uses 宋体; English/numbers use Times New Roman.",
+      "+3: All tick labels on both axes use Times New Roman, 9 pt.",
+      "+3: All data labels are 9 pt.",
+      "+1: Both axis titles are 9 pt.",
+      "+1: The horizontal axis has a title referring to mean experience.",
+      "+1: The vertical axis has a title referring to mean attention.",
+      "−5: A1 is \"评估维度\", B1 \"关注度均值\", C1 \"体验均值\". A2:A21 are, in order: Q6公共空间清洁, Q7便民设施完好, Q8通行秩序维护, Q9服务人员仪态, Q10事项按时办结, Q11维修响应效率, Q12费用说明清晰, Q13意见受理反馈, Q14线上客服响应, Q15突发情况处置, Q16进度主动提醒, Q17信息公开频次, Q18岗位专业能力, Q19沟通礼貌程度, Q20出入安全保障, Q21服务口碑信任, Q22个性需求关注, Q23居民建议采纳, Q24邻里活动组织, Q25公共权益维护. B2:B21 are 4.18, 4.05, 4.11, 3.72, 4.24, 4.31, 4.16, 4.28, 4.02, 4.20, 4.07, 3.91, 4.09, 4.13, 4.25, 4.19, 3.96, 4.08, 3.85, 4.22. C2:C21 are 3.74, 3.58, 3.49, 3.81, 3.62, 3.69, 3.55, 3.66, 3.57, 3.83, 3.51, 3.64, 3.72, 3.78, 3.70, 3.67, 3.48, 3.60, 3.45, 3.42. A22 is \"综合均值\", B22 is 4.105, and C22 is 3.625.",
+      "−3: The 20 dimensions occupy rows 2–21 in ascending Q6–Q25 order; the overall mean is in row 22.",
+      "−1: All A1:C22 use 微软雅黑, 10 pt.",
+      "−5: A1:C1 fill is #315E72; even rows 2–20 use #EEF5F2 and odd rows 3–21 #FAFCFB as alternating zebra stripes; A22:C22 is #D7E7E2.",
+      "−3: Font colors are #FFFFFF in A1:C1, #263238 in A2:C21, and #1B3A3A in A22:C22, all fixed colors rather than theme colors.",
+      "−1: Only rows 1 and 22 are bold; rows 2–21 are nonbold.",
+      "−1: All A1:C22 are horizontally and vertically centered.",
+      "−1: All A1:C22 have wrapping enabled.",
+      "−3: The table has only 5 borders, all medium: B2 top, C2 top, B21 bottom, C21 bottom, C22 bottom; all other cell sides have no borders.",
+      "−1: B2:C22 number format is 0.00, with two decimals; column A is General.",
+      "−1: The table has no merged cells.",
+      "−5: The data worksheet is named Sheet1, in position 1 in workbook order, and visible.",
+      "−1: Table content occupies only A1:C22; row 23 is empty, and there is no cell content outside this range or columns A, B, C. A floating chart in blank space does not count as inserted content.",
+      "−1: The data worksheet retains the default view: gridlines visible, no freeze panes, no autofilter, no sheet-tab color, and no custom defined names. Assessment includes any newly added worksheets."
     ]
   }
 }

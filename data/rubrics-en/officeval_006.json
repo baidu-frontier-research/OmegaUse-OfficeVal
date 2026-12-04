@@ -3,22 +3,39 @@
   "instruction": "Place the content from the PDF into the provided Word template, match the formatting in the template, and ensure that the content is editable.",
   "rubrics": {
     "dim1": [
-      "The submitted deliverable is a Microsoft Word file; .docx format is accepted, and the file opens properly."
+      "Deliver 1 Word document (.docx) that opens normally."
     ],
     "dim2": [
-      "+1: The first line at the top of the document reads “2026-3-17 High School Mathematics Homework”; the Chinese text is in bold SimHei, font size Small No. 2, and the numeric text is in bold Times New Roman, font size Small No. 2.",
-      "+1: The first line at the top of the document reads “2026-3-17 High School Mathematics Homework”; the paragraph is center-aligned with 1.1× line spacing.",
-      "+1: The second line at the top of the document includes “School:____________　Name:____________　Class:____________　Examination Number:____________”; the Chinese-character text is in bold SimSun, font size No. 5.",
-      "+1: The second line at the top of the document includes “School:____________　Name:____________　Class:____________　Examination Number:____________”; the paragraph is center-aligned with 1.1× line spacing.",
-      "+1: “I. Single-Choice Questions,” “II. Multiple-Choice Questions,” “III. Fill-in-the-Blank Questions,” and “IV. Solution Questions” in the document are in bold SimSun, font size No. 5.",
-      "+1: The paragraphs for “I. Single-Choice Questions,” “II. Multiple-Choice Questions,” “III. Fill-in-the-Blank Questions,” and “IV. Solution Questions” in the document are justified with 1.35× line spacing.",
-      "+1: In the main body of the exam paper, Chinese text is in SimSun, font size No. 5, while English text and Arabic numerals are in Times New Roman, font size No. 5.",
-      "+1: Paragraphs in the main body of the exam paper are justified with 1.34× line spacing.",
-      "+3: Every page of the exam paper has a page number in the format “Page x of y,” positioned at the bottom center of the page.",
-      "-5: Square root symbols in the exam paper are not fully displayed; for example, the square root of x should be displayed as \"\" rather than \"√x\".",
-      "-5: Blank lines appear below the questions on the first and second pages of the exam paper.",
-      "-5: The options for each question in the exam paper are not aligned; for example, option A of the preceding question should align with option A or option C of the following question.",
-      "-5: Fractions in the exam paper are displayed incorrectly; for example, one-third should be displayed as “”, rather than 1/3."
+      "+3: All 10 single-choice question stems, questions 1–10, are transferred with none missing.",
+      "+1: All 4 multiple-choice question stems, questions 11–14, are transferred with none missing.",
+      "+1: All 3 fill-in-the-blank question stems, questions 15–17, are transferred with none missing.",
+      "+1: All 4 constructed-response question stems, questions 18–21, are transferred with none missing.",
+      "+3: Every choice question includes all four A/B/C/D options, without omissions or options assigned to the wrong question.",
+      "+1: All subquestions are included: question 18 (1)(2), question 19 (1)(2)(3), question 20 (1)(2), and question 21 (1)(2).",
+      "+3: Numbers and conditions in question stems match the source without transcription errors, such as a₁ = 3, a₈ = 24; AB = AC = 5, BC = 6, DE = 1; x² + y² − 4x + 2y − 4 = 0; and 3 red, 2 blue, 1 white.",
+      "+1: Question groups follow single-choice → multiple-choice → fill-in-the-blank → constructed-response order, matching the template's question positions.",
+      "+1: The candidate-information line at the beginning (school / name / class / candidate number) is included with fillable blanks.",
+      "+1: Fill-in-the-blank questions 15–17 end with answer lines or spaces.",
+      "+1: Question 10 includes its parabola/x-axis intersection diagram, with all A, B, P, O, x-axis, and y-axis labels.",
+      "+1: Question 19 includes its isosceles-triangle diagram, with all A, B, C, D, E, M, and N labels.",
+      "+1: Both diagrams sit between their corresponding stems and options/subquestions, not under another question.",
+      "+5: Fractions such as 4/3, 10/3, 11/5, (4−3√3)/10, and x²/a² − y²/9 use true stacked fractions in Word equation objects, editable by double-clicking, rather than flattened slash notation.",
+      "+3: Radicals such as √3, √5, and √(x−1) use Word equation radical objects whose bars fully cover the radicands.",
+      "+3: Powers, superscripts, and subscripts (x², x³, aˣ, a₁, a₈, S₁₀, log₂, logₐ, A₁B₁C₁D₁) use equation objects or true Word superscript/subscript formatting, not assembled Unicode special characters such as ², ³, ₙ, or ₐ.",
+      "+3: Mathematical symbols (∩, ∪, ∈, ≤, ≠, ∥, △, ∞, π, α) display correctly without garbling, boxes, or missing glyphs.",
+      "+1: Angles use the degree symbol °, as in 30°, 45°, 90°, and 120°, without visually similar substitutes.",
+      "+1: Set and interval delimiters ({ }, [ ], ( ), ∪) are complete and paired, with no breaks or missing halves.",
+      "+1: The opening title retains the template's 黑体, 小二号 (18 points), bold, centered alignment, and 1.1 line spacing.",
+      "+1: The opening candidate-information line retains the template's corresponding-line format: centered, bold, 五号 (10.5 points), 1.1 line spacing.",
+      "+3: The four question-type subheadings (single-choice / multiple-choice / fill-in-the-blank / constructed-response) retain 五号 (10.5 points), bold, left alignment, and 1.35 line spacing, without centering or enlargement.",
+      "+3: Stem and option paragraphs retain the template's question-position format: 宋体 for Chinese, Times New Roman for Western text, 五号 (10.5 points), nonbold.",
+      "+3: Stem and option paragraphs retain template line spacing of approximately 1.34, without compression to single spacing or another exact value.",
+      "+5: Options are arranged in columns using in-paragraph tabs/spaces; the document contains no table objects, matching the template's paragraph-only structure.",
+      "+3: The footer retains the template's centered \"第 X 页 共 Y 页\" page-number format in 小五号 (9 points), with unchanged wording and size.",
+      "+1: Paper is portrait A4 (210mm × 297mm), single-column, matching the template.",
+      "+3: No manual page break splits a question: neither Ctrl+Enter breaks nor the paragraph property \"Page break before\" occurs between its stem, diagram, options, and subquestions. Moving the whole question to a new page, with the break on its first paragraph, does not count as splitting; nor does a break after which no content from that question remains. Natural Word pagination when a page fills is outside this check.",
+      "+1: Constructed-response subquestions (1)(2)(3) are separate paragraphs with consistent indentation and a clear hierarchy.",
+      "+1: Body text (stems, options, subquestions) contains no imported page markers from the source PDF, such as \"试卷第 N 页，共 3 页\" or \"答案第 N 页，共 2 页\". The template footer's own \"第 X 页 共 Y 页\" is excluded and assessed by the footer item."
     ]
   }
 }

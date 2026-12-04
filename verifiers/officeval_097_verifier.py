@@ -32,39 +32,47 @@ MAX_SCORE_TOTAL = 62
 # "+N：..." / "-N：..." 字符串反解为结构化 dim2_items 时用。顺序须与
 # _evaluate_impl 中 results.append(...) 的顺序严格一致。
 # 加分项在前（正值），扣分项在后（负值）。
-_MAX_DELTAS_ORDER = [
-    5,   # 01 共 16 个图表（对应第 6~21 题）
-    1,   # 02 所有图表均为原生可编辑对象
-    3,   # 03 第6题 饼图
-    3,   # 04 第7题 饼图
-    3,   # 05 第8题 横向条形图
-    3,   # 06 第9题 横向条形图
-    3,   # 07 第10题 饼图
-    3,   # 08 第11题 饼图
-    3,   # 09 第12题 饼图
-    3,   # 10 第13题 横向条形图
-    3,   # 11 第14题 横向条形图
-    3,   # 12 第15题 横向条形图
-    3,   # 13 第16题 饼图
-    3,   # 14 第17题 横向条形图
-    3,   # 15 第18题 横向条形图
-    3,   # 16 第19题 横向条形图
-    3,   # 17 第20题 横向条形图
-    3,   # 18 第21题 横向条形图
-    3,   # 19 高度不超过题间行距、互不重叠（按合规图表占比给分）
-    3,   # 20 摆放整齐、置于每题数据右侧、列位一致（按合规图表占比给分）
-    1,   # 21 六张饼图显示百分比数据标签
-    1,   # 22 横向条形图分类轴显示选项文本
-    -5,  # 23 引用外部工作簿 / 外部链接
-    -3,  # 24 另建重复选项数据区
-    -3,  # 25 数据自相矛盾 / 异常文本
-    -3,  # 26 图表遮挡数据 / 相互重叠 / 错位
-    -3,  # 27 题目结构被破坏
-    -1,  # 28 给开放填空题（第22题）强行生成图表
-    -1,  # 29 遗留多余的空图表 / 临时工作表
-]
+# 按合规图表占比给分的第 19/20 项各按 16 题展开为 16 条子项（每题 3/16 = 0.1875，
+# 二进制精确无舍入误差，合计仍为 3.0 且每条严格满足 delta in (0, max_delta)）。
+_PROP_UNIT = 3.0 / 16.0  # 0.1875
+
+_MAX_DELTAS_ORDER = (
+    [
+        5,   # 01 共 16 个图表（对应第 6~21 题）
+        1,   # 02 所有图表均为原生可编辑对象
+        3,   # 03 第6题 饼图
+        3,   # 04 第7题 饼图
+        3,   # 05 第8题 横向条形图
+        3,   # 06 第9题 横向条形图
+        3,   # 07 第10题 饼图
+        3,   # 08 第11题 饼图
+        3,   # 09 第12题 饼图
+        3,   # 10 第13题 横向条形图
+        3,   # 11 第14题 横向条形图
+        3,   # 12 第15题 横向条形图
+        3,   # 13 第16题 饼图
+        3,   # 14 第17题 横向条形图
+        3,   # 15 第18题 横向条形图
+        3,   # 16 第19题 横向条形图
+        3,   # 17 第20题 横向条形图
+        3,   # 18 第21题 横向条形图
+    ]
+    + [_PROP_UNIT] * 16  # 19 高度不超过题间行距、互不重叠（按 16 题合规占比给分，合计 +3）
+    + [_PROP_UNIT] * 16  # 20 摆放整齐、置于每题数据右侧、列位一致（按 16 题合规占比给分，合计 +3）
+    + [
+        1,   # 21 六张饼图显示百分比数据标签
+        1,   # 22 横向条形图分类轴显示选项文本
+        -5,  # 23 引用外部工作簿 / 外部链接
+        -3,  # 24 另建重复选项数据区
+        -3,  # 25 数据自相矛盾 / 异常文本
+        -3,  # 26 图表遮挡数据 / 相互重叠 / 错位
+        -3,  # 27 题目结构被破坏
+        -1,  # 28 给开放填空题（第22题）强行生成图表
+        -1,  # 29 遗留多余的空图表 / 临时工作表
+    ]
+)
 # 加分项累加须等于 MAX_SCORE_TOTAL（扣分项不计入分母）
-assert sum(d for d in _MAX_DELTAS_ORDER if d > 0) == MAX_SCORE_TOTAL
+assert abs(sum(d for d in _MAX_DELTAS_ORDER if d > 0) - MAX_SCORE_TOTAL) < 1e-9
 
 # ============ 题目规格（可完全由成品文件自校验，不依赖原始文件） ============
 # 每题：(题号, 图表类型 'pie'/'bar', 选项数, 抽检数值, 数据起始行, 数据结束行)
@@ -326,7 +334,10 @@ def _evaluate_impl(file_path, result):
 
     def _emit(hit, delta, rule):
         """追加一条评分结果。rule 只写细则本身，不带实测值等补充说明。"""
-        results.append(f"{delta:+d}：{rule}" if hit else f"+0：{rule}")
+        if isinstance(delta, float):
+            results.append(f"{delta:+.6f}：{rule}" if hit else f"+0：{rule}")
+        else:
+            results.append(f"{delta:+d}：{rule}" if hit else f"+0：{rule}")
 
     # ========== 维度1：可用与可修改性 ==========
     # 交付文件须为 .xlsx/.xlsm 且能被正常解析打开。任一失败 → 维度一不通过，完成度记 0。
@@ -462,67 +473,62 @@ def _evaluate_impl(file_path, result):
                     or r1r[3] <= r2r[2] or r2r[3] <= r1r[2])
 
     # 先收齐所有参评图表的矩形，再两两判重叠，保证判定对称、占比统计准确
+    # ---------- 加分项 19：高度不超过题间行距、互不重叠（按合规图表占比给分，每题 3/16 = 0.1875） ----------
     size_cands = []      # [(题号, 本题起始行, rect)]
-    for q, typ, n_opts, spot, r1, r2 in _QUESTIONS:
-        entry = q_to_chart.get(q)
-        if entry is None:
-            continue     # 该题没有图表才不计入分母；图表数据是否正常不影响本项
-        cname, info, (col, cr1, cr2) = entry
-        size_cands.append((q, r1, _rect_of(anchor_by_chart.get(cname))))
-
-    size_total = 0
-    size_ok = 0
-    for q, r1, rect in size_cands:
-        size_total += 1
-        next_start = _Q_NEXT_START[q]
-        gap_rows = next_start - r1                      # 该题至下一题的行距（行数）
-        span_rows = (rect[1] - rect[0]) if rect else 0   # 图表纵向跨度（行数）
-        height_ok = (1 <= span_rows <= gap_rows)
-        # 不跨题遮挡：图表底部不越入下一题区域（rect 为 0-based，+1 转 1-based 行号）
-        no_cross = (rect is not None and (rect[1] + 1) <= next_start)
-        overlapped = any(_overlap(rect, other)
-                         for q2, _r, other in size_cands if q2 != q)
-        if height_ok and no_cross and not overlapped:
-            size_ok += 1
-    _emit(size_total > 0 and size_ok == size_total, 3,
-          "每个图表高度不超过该题至下一题的行距，相邻图表互不重叠、不跨题遮挡")
-
-    # ---------- 加分项 20：摆放整齐、统一置于每题数据右侧 ----------
-    # 同加分项 19：只看摆放位置，不看图表内容是否正常。
-    # "各图列位一致"是全局属性，这里折算为逐图判定——以出现最多的起始列为基准列，
-    #   起始列与基准列相同才算列位一致，从而能按合规图表占比统计。
-    place_cands = []     # [(题号, 本题起始行, 本题结束行, anc)]
+    rect_by_q = {}
     for q, typ, n_opts, spot, r1, r2 in _QUESTIONS:
         entry = q_to_chart.get(q)
         if entry is None:
             continue
         cname, info, (col, cr1, cr2) = entry
-        place_cands.append((q, r1, r2, anchor_by_chart.get(cname)))
+        rect = _rect_of(anchor_by_chart.get(cname))
+        size_cands.append((q, r1, rect))
+        rect_by_q[q] = rect
 
-    # 基准列：所有图表起始列的众数（并列时取较小的列号，保证结果稳定）
+    for q, typ, n_opts, spot, r1, r2 in _QUESTIONS:
+        rect = rect_by_q.get(q)
+        q_size_ok = False
+        if rect is not None:
+            next_start = _Q_NEXT_START[q]
+            gap_rows = next_start - r1                      # 该题至下一题的行距（行数）
+            span_rows = rect[1] - rect[0]                   # 图表纵向跨度（行数）
+            height_ok = (1 <= span_rows <= gap_rows)
+            # 不跨题遮挡：图表底部不越入下一题区域（rect 为 0-based，+1 转 1-based 行号）
+            no_cross = ((rect[1] + 1) <= next_start)
+            overlapped = any(_overlap(rect, other)
+                             for q2, _r, other in size_cands if q2 != q)
+            q_size_ok = (height_ok and no_cross and not overlapped)
+        _emit(q_size_ok, _PROP_UNIT,
+              f"[第{q}题] 每个图表高度不超过该题至下一题的行距，相邻图表互不重叠、不跨题遮挡（按16题占比计 3/16）")
+
+    # ---------- 加分项 20：摆放整齐、统一置于每题数据右侧（按合规图表占比给分，每题 3/16 = 0.1875） ----------
+    anc_by_q = {}
     col_counts = {}
-    for _q, _r1, _r2, anc in place_cands:
+    for q, typ, n_opts, spot, r1, r2 in _QUESTIONS:
+        entry = q_to_chart.get(q)
+        if entry is None:
+            continue
+        cname, info, (col, cr1, cr2) = entry
+        anc = anchor_by_chart.get(cname)
+        anc_by_q[q] = anc
         c = anc.get("from_col") if anc else None
         if c is not None:
             col_counts[c] = col_counts.get(c, 0) + 1
+    # 基准列：所有图表起始列的众数（并列时取较小的列号，保证结果稳定）
     base_col = min(col_counts, key=lambda c: (-col_counts[c], c)) if col_counts else None
 
-    place_total = 0
-    place_ok = 0
-    for q, r1, r2, anc in place_cands:
-        place_total += 1
-        # 置于数据右侧：起始列在 A/B/C 之右（0-based 列号 >= 3）
-        col_right = (anc is not None and anc.get("from_col") is not None
-                     and anc["from_col"] >= _DATA_COL_LIMIT)
-        # 与本题各行水平对齐：起始行大致落在本题行区间附近
-        row_near = (anc is not None and anc.get("from_row") is not None
-                    and (r1 - 3) <= (anc["from_row"] + 1) <= (r2 + 3))
-        # 各图列位一致：起始列与基准列相同
-        col_same = (anc is not None and anc.get("from_col") == base_col)
-        if col_right and row_near and col_same:
-            place_ok += 1
-    _emit(place_total > 0 and place_ok == place_total, 3,
-          "图表摆放整齐，统一置于每题数据右侧、与本题各行水平对齐，不遮挡数据，各图列位一致")
+    for q, typ, n_opts, spot, r1, r2 in _QUESTIONS:
+        anc = anc_by_q.get(q)
+        q_place_ok = False
+        if anc is not None:
+            col_right = (anc.get("from_col") is not None
+                         and anc["from_col"] >= _DATA_COL_LIMIT)
+            row_near = (anc.get("from_row") is not None
+                        and (r1 - 3) <= (anc["from_row"] + 1) <= (r2 + 3))
+            col_same = (anc.get("from_col") == base_col)
+            q_place_ok = (col_right and row_near and col_same)
+        _emit(q_place_ok, _PROP_UNIT,
+              f"[第{q}题] 图表摆放整齐，统一置于每题数据右侧、与本题各行水平对齐，不遮挡数据，各图列位一致（按16题占比计 3/16）")
 
     # ---------- 加分项 21：六张饼图显示百分比数据标签 ----------
     pie_qs = [q for (q, t, n, v, a, b) in _QUESTIONS if t == "pie"]
@@ -668,16 +674,16 @@ def _evaluate_impl(file_path, result):
             f"dim2 项数不一致：results={len(results)} vs order={len(_MAX_DELTAS_ORDER)}"
         )
     dim2_items = []
-    total_score = 0
+    total_score = 0.0
     for raw, max_delta in zip(results, _MAX_DELTAS_ORDER):
         # 格式约定：'+N：' / '-N：' 前缀 + 规则说明。命中加分项 delta=max_delta(>0)；
         # 命中扣分项 delta=max_delta(<0)；未命中一律 delta=0。
         head, _, rule = raw.partition("：")
         head = head.strip()
         try:
-            parsed = int(head.replace("＋", "+").replace("－", "-"))
+            parsed = float(head.replace("＋", "+").replace("－", "-"))
         except ValueError:
-            parsed = 0
+            parsed = 0.0
         if max_delta > 0:
             hit = parsed > 0
             delta = max_delta if hit else 0
@@ -693,7 +699,9 @@ def _evaluate_impl(file_path, result):
         total_score += delta
 
     # 完成度分数：加分实得 + 扣分（负），下限 0；分母为加分满分 MAX_SCORE_TOTAL。
-    total_score = max(0, total_score)
+    total_score = max(0.0, round(total_score, 6))
+    if abs(total_score - round(total_score)) < 1e-9:
+        total_score = int(round(total_score))
     result["dim2_items"] = dim2_items
     result["total_score"] = total_score
     result["max_score"] = MAX_SCORE_TOTAL

@@ -1,6 +1,6 @@
 {
   "id": "officeval_032",
-  "instruction": "First, delete the underlined sentence in the image. Then add a “Volunteer Service” section to the résumé, formatted the same as the other sections, with the following content: “2022/1-2: Served as an outstanding volunteer in the community's fight against the epidemic; 2023/7-9: Served as a volunteer in Shandi Village.” Add these two passages on separate lines and keep the formatting consistent with the original document. Finally, add a new line to the Skills and Certifications section containing “2021/11-2023/9: Participated in the Young Marxists Training Program and passed the training.” Keep the résumé to one page; do not let it extend to two pages.",
+  "instruction": "First, delete the underlined sentence in the image. Then add a “志愿服务” section to the résumé, formatted the same as the other sections, with the following content: “2022年1-2月在社区做抗击疫情先进志愿者” and “2023年7-9月在山底村做志愿者”. Add these two passages on separate lines and keep the formatting consistent with the original document. Finally, add a new line to the “技能证书与获奖” section containing “2021年11月-2023年9月参加青年马克思主义者培养工程，培训合格”. Keep the résumé to one page; do not let it extend to two pages.",
   "operation_intent": "Annotate",
   "domain": "Administrative Affairs",
   "human_labor_time": 69,

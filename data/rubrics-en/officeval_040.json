@@ -1,25 +1,47 @@
 {
   "id": "officeval_040",
-  "instruction": "1. Format the document title as follows: LiSu, size No. 2, bold, blue, Glow (Olive Green, 7 pt glow, Accent 3), Shadow (Offset: Top), center alignment, and 20 pt spacing after the paragraph.\n2. Format the body text in KaiTi, size Small No. 4, with a first-line indent of 2 characters, 6 pt spacing after each paragraph, and 1.1 line spacing.\n3. Apply a drop cap to “The Majors Offered Are as Follows” in the third paragraph: position it In margin, set it to drop 2 lines, and set the distance from text to 0.3 cm.\n4. Replace “Department of Intelligent Engineering” with “Department of Intelligent Software Engineering,” and format it in SimSun, size No. 4, bold italic, green, with emphasis marks.\n5. Use the image as the watermark background of the introduction document, apply “Washout,” and set the scale to 100%.",
+  "instruction": "1. Format the document title as follows: LiSu, size No. 2, bold, blue, Glow (Olive Green, 7 pt glow, Accent 3), Shadow (Offset: Top), center alignment, and 20 pt spacing after the paragraph.\n2. Format the body text in KaiTi, size Small No. 4, with a first-line indent of 2 characters, 6 pt spacing after each paragraph, and 1.1 line spacing.\n3. Apply a drop cap to “专业设置如下” in the third paragraph: position it In margin, set it to drop 2 lines, and set the distance from text to 0.3 cm.\n4. Replace “智能工程系” with “智能软件工程系”, and format it in SimSun, size No. 4, bold italic, green, with emphasis marks.\n5. Use the image as the watermark background of the introduction document, apply “Washout,” and set the scale to 100%.",
   "rubrics": {
     "dim1": [
-      "The deliverable is in .docx format and opens successfully.",
-      "The document retains the title “Introduction to the Department of Intelligent Software Engineering” and the body introduction content; the body paragraphs, list of majors, and main text remain editable text.",
-      "The document has no consecutive blank pages and no garbled text, overlapping text, images obscuring the body text, or severely disordered layout affecting more than 1/3 of a page.",
-      "The watermark image in the document is an editable Word picture watermark or header background object; the body text has not been converted into an image or screenshot."
+      "The deliverable is 1 Word document (.docx) that opens normally. If it is damaged, requires repair to open, or reports content problems after opening that make it unusable, the total completion score is directly set to 0."
     ],
     "dim2": [
-      "+1: Document title paragraph: “Introduction to the Department of Intelligent Software Engineering” is on the first line of the document and uses LiSu, size No. 2, bold, blue, center alignment, and 20 pt spacing after the paragraph.",
-      "+3: Document title paragraph: “Introduction to the Department of Intelligent Software Engineering” has a glow effect, with an olive-green or near-olive-green glow color, a glow size of approximately 7 pt, and Accent 3 or a similar effect. “Introduction to the Department of Intelligent Software Engineering” has an upward-offset shadow effect, while the title text remains clearly readable. ()",
-      "+1: Body paragraphs overall: Except for the title, the special initial character in the paragraph containing “The Majors Offered Are as Follows:”, and the special formatting of the replaced text “Department of Intelligent Software Engineering,” the body text uses KaiTi, size Small No. 4, a first-line indent of 2 characters, 6 pt spacing after each paragraph, and 1.1 line spacing.",
-      "+5: The third paragraph, containing “The Majors Offered Are as Follows:”: A drop cap is applied to the text at the beginning of the paragraph, with the drop-cap position set to In margin, a drop of 2 lines, and a distance from text of 0.3 cm. After the drop cap is applied, the rest of the paragraph remains in KaiTi, size Small No. 4, with 1.1 line spacing, without causing overlapping text or a broken paragraph.",
-      "+1: The text “Department of Intelligent Engineering” does not appear in the document.",
-      "+1: “Department of Intelligent Software Engineering” in the body text uses SimSun, size No. 4, bold, italic, green, with emphasis marks added.",
-      "+5: Document watermark background: The campus banner image is set as the watermark background for the entire introduction document, displayed behind the body text, at a scale of 100% or close to 100%.",
-      "+3: Document watermark effect: The watermark image has “Washout” or an obviously faded effect applied, and the body text remains clearly readable above the watermark.",
-      "+1: Document watermark scope: The watermark appears in the page background area, does not occupy a paragraph position as an ordinary image inserted into the body, and does not compress the body text layout.",
-      "-5: After replacement, “Department of Intelligent Software Engineering” contains missing or incorrect characters.",
-      "-3: The watermark image is severely cropped, stretched or distorted, or obscures the body text."
+      "+3: The first-line title “智能软件工程系简介” uses 隶书 for Chinese characters.",
+      "+3: The first-line title is 二号 (22 pt / sz=44), bold, and blue, such as 0000FF, 0070C0, or another blue shade.",
+      "+5: The first-line title has a Glow text effect in olive (Accent 3, such as 9BBB59, 6B8E23, or another olive green), with a 7 pt glow radius (w14:glow w14:rad=88900).",
+      "+3: The first-line title has an upward-offset Shadow text effect (270° shadow angle, w14:dir=16200000, offset approximately 3 pt), not downward, sideways, or another direction.",
+      "+1: The first-line title paragraph is centered.",
+      "+3: The first-line title paragraph has 20 pt spacing after (w:after=400).",
+      "+3: All body paragraphs, from paragraph 2 to the final paragraph including the 5 program-name lines, use 楷体 for Chinese at 小四 (12 pt / sz=24).",
+      "+3: All body paragraphs have a first-line indent of 2 characters (firstLineChars=200, approximately 0.99 cm / 562 twips), not simulated with spaces or tabs.",
+      "+1: All body paragraphs have 6 pt spacing after (w:after=120).",
+      "+3: All body paragraphs have 1.1-line spacing (w:line=264 and lineRule=auto).",
+      "+3: “专业设置如下：” has been separated into its own paragraph from the paragraph containing “坚持以岗位能力为导向，结合社会、区域和行业对技术人才的需求科学设置专业。”; “…科学设置专业。” remains intact at the end of the preceding paragraph, with no lost or duplicated text.",
+      "+5: The initial character “专” of “专业设置如下：” is an In-margin drop cap: only that character is enlarged and positioned to the left of the text area in the margin, while “业设置如下：” wraps normally on its right in 小四 楷体; framePr dropCap=\"margin\".",
+      "+5: The drop cap spans 2 lines, approximately the height of 2 body-text lines, with font size approximately 36–40 pt / sz≈78.",
+      "+3: The drop cap's distance from text is 0.3 cm, approximately 170 twips / 0.12 inches, hSpace=170.",
+      "+3: All 4 occurrences of “智能工程系”—within the first-line title, at the start of paragraph 2, at the start of paragraph 3, and after “面向岗位，面向技能，面向未来，” in the final paragraph—have become “智能软件工程系”, with no omissions or duplicate insertions and no erroneous changes to other text containing “智能”, such as “道路安全与智能运维”.",
+      "+3: The 3 body occurrences of “智能软件工程系”, at the starts of paragraphs 2 and 3 and in the middle of the final paragraph, use 宋体 for Chinese.",
+      "+3: Those 3 occurrences of “智能软件工程系” use 四号 (14 pt / sz=28), both bold and italic, and green, such as 00B050, 008000, 9BBB59, or another green shade.",
+      "+3: Those 3 occurrences of “智能软件工程系” have emphasis dots, a small dot below each character (w:em=\"dot\"), rather than underline or strikethrough.",
+      "+5: The provided image is a background watermark, inserted into the header behind the text (behindDoc=1 and negative z-index); all body text appears above it and remains normally selectable and editable.",
+      "+5: The watermark uses Washout (brightness +70%, contrast -70%, such as a:lum bright=\"70000\" contrast=\"-70000\" or equivalent o:gain/o:blacklevel washout parameters), visibly faded so it does not compete with the text.",
+      "+5: Watermark scale is 100%, displaying the embedded bitmap's pixels at 1:1; at 96 DPI, displayed width is ≥30 cm and height ≥21 cm, covering the page vertically. Proportional downscaling to page width, such as approximately 21 cm×9 cm covering only a central horizontal strip with large watermark-free areas above and below, fails.",
+      "+1: The watermark is centered horizontally and vertically on the page, inserted only once in the document with no duplicate image overlays.",
+      "-3: Body text outside the first-line title and the 3 “智能软件工程系” occurrences is not dark gray (hex 333333 / RGB 51,51,51).",
+      "-3: Outside the 3 “智能软件工程系” occurrences, body text contains unrequested bold, italics, underline, emphasis marks, strikethrough, highlighting, or character shading.",
+      "-3: Body paragraphs do not have 0 pt spacing before.",
+      "-1: Apart from the centered first-line title, any paragraph, including the 5 program-name lines, is not justified.",
+      "-1: Paper is not A4 portrait (21 cm×29.7 cm / 11906×16838 twips), or margins are not 2.54 cm top/bottom and approximately 3.17 cm left/right.",
+      "-3: “计算机应用技术”, “软件开发技术”, “道路安全与智能运维”, “城市轨道交通运维”, and “数字媒体艺术设计” do not each occupy a separate line, have been reordered, or have been merged into neighboring paragraphs.",
+      "-3: Body data were rewritten, for example “专、兼职教师48名”, “专职教师24名”, “正高级职称2名”, “副高级职称6名”, “讲师15名”, “建筑面积5200平方米”, “10个专业实验实训室”, “4个普通机房”, or “校外实训基地9个” has changed.",
+      "-1: Organization names such as “南澜智信信息技术有限公司”, “南澜云行科技发展有限公司”, or “系办智联技术服务中心” were rewritten or removed; or Chinese-quoted phrases “项目实训”, “双证融合”, “岗位实训”, “企业+平台”, “育人为先、重德精技、务实创新、追求卓越” were rewritten or their Chinese quotation marks replaced with English ones.",
+      "-1: Unrequested content was added, such as subheadings “专业介绍” or “办学理念”, automatic numbering, bullets, separators, concluding text, empty paragraphs, blank lines, page breaks, or section breaks; or an extra blank page appears after the final paragraph.",
+      "-1: Headers or footers contain text, page numbers, horizontal rules, or borders besides the watermark image.",
+      "-3: The entire “专业设置如下：” line, rather than just its first character, was placed in the drop-cap frame or a floating text box, causing overlap, misalignment, or abnormal indentation relative to lines such as “计算机应用技术”.",
+      "-3: Body text was converted into images, WordArt, text boxes, or tables so it cannot be selected and edited directly.",
+      "-3: The watermark is visibly stretched or distorted, with displayed aspect ratio differing by more than 5% from the embedded bitmap's pixel aspect ratio, or is replaced by a text watermark or another image.",
+      "-1: Additional text effects such as glow, shadow, reflection, or 3D have been applied to body-paragraph text."
     ]
   }
 }

@@ -761,13 +761,44 @@ def _evaluate_impl(file_path, dir_path, result):
         results.append("+0：无超链接对象，尺寸与压盖情况无从判定")
 
     # =======================================================================
-    # 减分项 1（-3）：第8页除超链接载体本身外，还新增了指令未要求的其他图形/图片/文本框
+    # 减分项 1（-3 × 多余元素类别数）：第8页除超链接载体本身外，还新增了指令未要求的其他
+    # 图形、图片或文本框（例如额外的卡片底板、按钮底板、自制 Excel 图标等，每多出一类扣 -3）
     # =======================================================================
+    def _extra_category(sh, peers):
+        kind = _shape_kind(sh)
+        if kind == "pic":
+            return "图片/自制图标"
+        if kind == "txt":
+            return "多余文本框"
+        if kind == "tbl":
+            return "多余表格"
+        if kind == "ole":
+            return "OLE内嵌对象"
+        if kind in ("rrect", "rect"):
+            r = _rect(sh)
+            area = _area(r)
+            encloses_peer = any(
+                p is not sh and _area(_rect(p)) > 0
+                and _overlap_area(r, _rect(p)) >= 0.80 * _area(_rect(p))
+                and area > _area(_rect(p)) * 1.15
+                for p in peers
+            )
+            return "卡片底板" if (area >= 15.0 or encloses_peer) else "按钮/标签底板"
+        if kind == "oval":
+            return "装饰圆形"
+        return "其他装饰图形"
+
     extra = [sh for sh in added if sh is not carrier]
-    if extra:
-        results.append("-3：第8页除超链接载体外多出 %d 类新增元素：%s"
-                       % (len(extra), "、".join("%s(%s)" % (sh.name, _shape_kind(sh))
-                                                for sh in extra)))
+    extra_cats = {}
+    for sh in extra:
+        cat = _extra_category(sh, added)
+        extra_cats.setdefault(cat, []).append(sh)
+    extra_cat_count = len(extra_cats)
+    if extra_cats:
+        for cat, shs in extra_cats.items():
+            desc = "、".join("%s(%s)" % (sh.name, _shape_kind(sh)) for sh in shs)
+            results.append("-3：第8页除超链接载体外多出多余元素[%s]（每多出一类扣 -3）：%s"
+                           % (cat, desc))
     else:
         results.append("-0：第8页仅新增超链接载体 1 个对象，无多余图形/图片/文本框")
 
@@ -1058,17 +1089,21 @@ def _evaluate_impl(file_path, dir_path, result):
                        "说明文档、Office 临时锁文件等残留")
 
     # =======================================================================
-    # 汇总：results -> dim2_items（顺序与 _MAX_DELTAS_ORDER 严格对齐）
+    # 汇总：results -> dim2_items（第 8 条“多余元素”按类展开为多条 -3，其余与基础表对齐）
     #   加分项 max_delta>0，命中记满分；减分项 max_delta<0，命中即扣。
     #   维度1 不通过（文件损坏无法打开）时完成度总分直接记 0。
     # =======================================================================
-    if len(results) != len(_MAX_DELTAS_ORDER):
+    n_extra_slots = max(1, extra_cat_count)
+    order = (list(_MAX_DELTAS_ORDER[:7])
+             + [-3] * n_extra_slots
+             + list(_MAX_DELTAS_ORDER[8:]))
+    if len(results) != len(order):
         raise RuntimeError(
-            f"dim2 项数不一致：results={len(results)} vs order={len(_MAX_DELTAS_ORDER)}"
+            f"dim2 项数不一致：results={len(results)} vs order={len(order)}"
         )
     dim2_items = []
     total_score = 0
-    for raw, max_delta in zip(results, _MAX_DELTAS_ORDER):
+    for raw, max_delta in zip(results, order):
         head, _, rule = raw.partition("：")
         try:
             delta = int(head.strip())

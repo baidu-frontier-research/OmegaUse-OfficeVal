@@ -1,6 +1,6 @@
 {
   "id": "officeval_070",
-  "instruction": "Beautify slide 1. You may reduce the font size and spacing. Ensure that all text fits completely within the section boxes and does not overlap. Please adjust the layout to match that of the “Clinical Questions” and “Scientific Hypotheses” sections. Do not change the PPT dimensions.",
+  "instruction": "Beautify slide 1. You may reduce the font size and spacing. Ensure that all text fits completely within the section boxes and does not overlap. Please adjust the layout to match that of the “临床问题” (Clinical Questions) and “科学假说” (Scientific Hypotheses) sections. Do not change the PPT dimensions.",
   "operation_intent": "Beautify",
   "domain": "Academic Papers",
   "human_labor_time": 32,

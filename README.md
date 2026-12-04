@@ -18,9 +18,11 @@ and aggregating 100 Office document evaluators. It accepts a ZIP submission,
 checks its structure before extraction, runs each verifier in an isolated
 subprocess, and writes machine-readable JSON and CSV reports.
 
-> This repository contains the evaluation framework and verifier source code.
-> Benchmark data is distributed separately through the linked Dataset; user
-> submissions and generated evaluation workspaces are never distributed.
+> This repository includes the evaluation framework, verifier source code, and
+> [Chinese and English task definitions and scoring rubrics](data/README.md).
+> Each task's `origin_files` field links to its input files on
+> [Hugging Face](https://huggingface.co/datasets/baidu-frontier-research/OmegaUse-OfficeVal/tree/main/task_files).
+> User submissions and generated evaluation workspaces stay local.
 
 
 ## Benchmark Framework
@@ -66,8 +68,9 @@ with fine-grained rubrics and executable verifiers.
 | Linux | Supported | Not available; COM-required verifiers are skipped in `auto` mode | Tested on Ubuntu with Python 3.10 and 3.12 |
 | macOS | Expected to work | Not available; COM-required verifiers are skipped in `auto` mode | Not currently covered by CI |
 
-Normal-mode support is based on static document parsing. Platform-specific
-Office rendering and COM automation are available only on Windows.
+Normal mode uses static document parsing. For its page-layout check, verifier
+`019` measures bottom-of-page whitespace with LibreOffice when available and
+estimates it from the document XML otherwise.
 
 ## Installation
 
@@ -151,9 +154,10 @@ COM modes affect verifiers `001`, `021`, `023`, `024`, `025`, and `039`:
 - `enabled`: require Windows and enable COM for those verifiers.
 - `disabled`: skip those six verifiers on every platform.
 
-Verifier `007` also contains a COM code path, but the scheduler always runs
-it in normal mode. Every verifier listed in `COM_FORCED_NORMAL_VERIFIER_IDS`
-receives `OFFICEVAL_COM_ENABLED=0`, and no other verifier starts Office COM.
+The scheduler runs `007` and `019` in normal mode in all three COM modes.
+On Windows, `007` can still invoke Word to check table-of-contents page
+numbers, even with `--com-mode disabled`. It uses a static check if rendering
+is unavailable.
 
 
 After validation, the CLI displays Fatal and Warning issues and asks for

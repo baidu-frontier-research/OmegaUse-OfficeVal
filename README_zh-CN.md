@@ -17,8 +17,10 @@ OmegaUse-OfficeVal 是一个用于安全校验、批量执行和汇总 100 个 O
 文档评估器的 Python 框架。系统接收 ZIP 提交包，先完成结构和安全检查，
 再在隔离子进程中运行 verifier，并输出 JSON 与 CSV 报告。
 
-> 本仓库包含评估框架和 verifier 源码；基准数据通过上方 Dataset 单独发布，
-> 不分发用户提交文件或评估产生的工作目录。
+> 本仓库包含评估框架、verifier 源码，以及 [100 个任务的中英文任务定义与评分细则](data/README.md)。
+> 每个任务的 `origin_files` 字段提供其输入文件在
+> [Hugging Face 数据集](https://huggingface.co/datasets/baidu-frontier-research/OmegaUse-OfficeVal/tree/main/task_files)上的下载链接。
+> 用户提交文件和评估生成的工作目录仅保存在本地。
 
 
 ## 基准框架
@@ -61,8 +63,8 @@ OmegaUse-OfficeVal 将真实长周期 Office 任务采集、经济价值估算�
 | Linux | 支持 | 不支持；`auto` 模式会跳过 COM 强依赖项 | 已在 Ubuntu、Python 3.10 和 3.12 上验证 |
 | macOS | 预期支持 | 不支持；`auto` 模式会跳过 COM 强依赖项 | 当前未纳入 CI |
 
-普通模式依赖静态文档解析；平台相关的 Office 渲染和 COM 自动化仅在
-Windows 上可用。
+普通模式使用静态文档解析。`019` 检查页底留白时，如果环境中有可用的
+LibreOffice，就渲染文档并测量留白高度，否则根据文档 XML 估算。
 
 ## 安装
 
@@ -142,9 +144,9 @@ COM 模式控制 `001`、`021`、`023`、`024`、`025`、`039`：
 - `enabled`：要求 Windows 并启用这六项。
 - `disabled`：所有平台跳过这六项。
 
-`007` 同样包含 COM 代码路径，但调度器始终以普通模式运行；
-`COM_FORCED_NORMAL_VERIFIER_IDS` 中的 verifier 一律收到
-`OFFICEVAL_COM_ENABLED=0`，其他 verifier 不会启动 Office COM。
+三种 COM 模式下，调度器均以普通模式运行 `007` 和 `019`。在 Windows 上，
+即使指定 `--com-mode disabled`，`007` 仍可能调用 Word 核对目录页码。
+无法渲染时，`007` 使用静态检查。
 
 
 预检完成后，CLI 会列出 Fatal 和 Warning，并要求明确确认后才开始评估。

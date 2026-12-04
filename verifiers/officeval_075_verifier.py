@@ -51,7 +51,7 @@ except ImportError:                       # 退化到标准库；本模块只用
 SCRIPT_ID = "075"
 # 维度二所有评分项 max_delta 之和；维度一未通过时 total_score 记 0、max_score 仍取本值，
 # 而目录里找不到文档等异常情况下 max_score 记 0（没有可评的对象）
-MAX_SCORE_TOTAL = 103
+MAX_SCORE_TOTAL = 108
 
 # 分值只取 1 / 3 / 5 三档，按“把这个点做出来要花多少工夫”定档：
 #   1 = 简单的点（5 分钟内）：单一属性的全局替换，或只在一两页上的一处改动，
@@ -63,7 +63,7 @@ MAX_SCORE_TOTAL = 103
 #
 # 维度二所有评分项按“结果追加顺序”的 max_delta 列表；末端把 results 里的
 # “+N：...”字符串反解为结构化 dim2_items 时用。顺序须与 _evaluate_impl 中
-# results.append(...) 的顺序严格一致；共 35 项，累加 = MAX_SCORE_TOTAL。
+# results.append(...) 的顺序严格一致；共 38 项，累加 = MAX_SCORE_TOTAL。
 _MAX_DELTAS_ORDER = [
     5,  # 01 39 页底色换为模板青白色系、无米黄残留
     3,  # 02 底色按页面类型分层取值
@@ -82,27 +82,30 @@ _MAX_DELTAS_ORDER = [
     5,  # 15 原稿特有装饰件清除、无两套风格并存
     3,  # 16 中文统一 Microsoft YaHei
     3,  # 17 数字/英文标签改 Arial、未沿用 Aptos
-    5,  # 18 卡片正文 9.7 / 9.8 磅且未被自适应缩放
-    3,  # 19 内容页主标题 27 磅加粗、目录页 28 磅加粗
-    3,  # 20 卡片小标题 14.5 / 15.0 磅加粗
-    1,  # 21 过渡副标题 11.5 磅一档、左对齐
-    5,  # 22 卡片序号徽标配色与形态
-    3,  # 23 卡片底板为白色圆角卡 roundRect
-    1,  # 24 纯色装饰条未额外添加描边
-    3,  # 25 无同色/极低对比文字
-    3,  # 26 封面主标题 34 磅加粗 143642 且层级重排
-    3,  # 27 分节页结构（白色 34 磅章节标题 + 导语 + PART 01）
-    5,  # 28 结束页白色圆角卡与三级文字
-    1,  # 29 结束页署名行取 109D9B 一档
-    5,  # 30 39 页文字逐字保留
-    1,  # 31 仍为 39 页且页序与页面主题对应关系不变
-    1,  # 32 画布仍为 13.333 × 7.5 英寸
-    3,  # 33 未搬用模板素材照片、同一张图未重复多页
-    1,  # 34 机构名/期次/明细页编号等实体取值未被改写
-    3,  # 35 文字与图形不冲撞（不出画布、文本框不叠压）
+    1,  # 18 字体名沿用 Microsoft YaHei / 微软雅黑及其变体
+    5,  # 19 卡片正文 9.7 / 9.8 磅且未被自适应缩放
+    3,  # 20 内容页主标题 27 磅加粗、目录页 28 磅加粗
+    3,  # 21 卡片小标题 14.5 / 15.0 磅加粗
+    1,  # 22 过渡副标题 11.5 磅一档、左对齐
+    1,  # 23 主题文件（theme1.xml）字体与配色方案一并替换为模板同款
+    5,  # 24 卡片序号徽标配色与形态
+    3,  # 25 卡片底板为白色圆角卡 roundRect
+    1,  # 26 纯色装饰条未额外添加描边
+    3,  # 27 无同色/极低对比文字
+    3,  # 28 封面主标题 34 磅加粗 143642 且层级重排
+    3,  # 29 分节页结构（白色 34 磅章节标题 + 导语 + PART 01）
+    5,  # 30 结束页白色圆角卡与三级文字
+    1,  # 31 结束页署名行取 109D9B 一档
+    5,  # 32 39 页文字逐字保留
+    1,  # 33 仍为 39 页且页序与页面主题对应关系不变
+    1,  # 34 画布仍为 13.333 × 7.5 英寸
+    3,  # 35 第 3、8 页分节页的 1672×941 满版配图仍在页内并保持满版效果
+    3,  # 36 未搬用模板素材照片、同一张图未重复多页
+    1,  # 37 机构名/期次/明细页编号等实体取值未被改写
+    3,  # 38 文字与图形不冲撞（不出画布、文本框不叠压）
 ]
 assert sum(_MAX_DELTAS_ORDER) == MAX_SCORE_TOTAL
-assert len(_MAX_DELTAS_ORDER) == 35
+assert len(_MAX_DELTAS_ORDER) == 38
 
 # ========== OOXML 命名空间与单位 ==========
 NS_P = 'http://schemas.openxmlformats.org/presentationml/2006/main'
@@ -839,6 +842,7 @@ class _Slide(object):
                 af = {'fontScale': na.get('fontScale'),
                       'lnSpcReduction': na.get('lnSpcReduction')}
         media = None
+        src_rect = {}
         if tag == 'pic':
             blip = el.find('./p:blipFill/a:blip', NS)
             if blip is not None:
@@ -846,6 +850,13 @@ class _Slide(object):
                 hit = self.pkg.rels(self.part).get(rid)
                 if hit:
                     media = hit[0]
+            sr = el.find('./p:blipFill/a:srcRect', NS)
+            if sr is not None:
+                for k, v in sr.attrib.items():
+                    try:
+                        src_rect[k] = int(v)
+                    except (TypeError, ValueError):
+                        pass
         raw = ''.join(p['text'] for p in paras)
         return {
             'kind': tag,
@@ -859,6 +870,7 @@ class _Slide(object):
             'ntext': _norm(raw),
             'autofit': af,
             'media': media,
+            'src_rect': src_rect,
             'ph': self._ph(el),
         }
 
@@ -1594,7 +1606,7 @@ def _evaluate_impl(pkg, slides, result):
     else:
         results.append(f"+0：原稿特有装饰件（左侧 133545 竖条、底部 DAEEEB 色带、右上 17979D / 4EBFB8 双圆、左下弧线组、005A64 右侧色板）被移除或改造为模板语言，未出现两套风格元素在同一页并存（残留 {len(_relic)} 处：{'、'.join(_relic[:6])}）")
 
-    # +3：全篇中文字体统一为模板主题字体 Microsoft YaHei，未混入 Calibri 等原主题西文字体承担中文
+    # +3：全篇中文字体统一为 Microsoft YaHei，接受微软雅黑及其变体，未混入 Calibri 等原主题西文字体承担中文
     # 严格对齐细则，仅踩细则明确写出的点，不额外约束：
     #   ① 只判“承担中文的字体”：含中日韩字的 run 由 a:ea（东亚字体）承担，
     #      按裁定②沿完整继承链解析后再判，缺属性不等于没有值。
@@ -1605,18 +1617,23 @@ def _evaluate_impl(pkg, slides, result):
     #      承担中文的字体（办公软件按它渲染），故 run 未声明 a:ea、只声明
     #      a:latin="微软雅黑" 时按 微软雅黑 判定，只有两个槽都无声明才回落主题。
     _YAHEI = ('Microsoft YaHei', '微软雅黑', 'Microsoft YaHei UI', 'MicrosoftYaHei')
+
+    def _is_yahei_variant(name):
+        normalized = re.sub(r'[\s_-]+', '', name or '').casefold()
+        return normalized.startswith('microsoftyahei') or normalized.startswith('微软雅黑')
+
     _cn_bad = []
     for s in slides:
         for _i, _sh, _p, r in s.runs():
             if not _has_cjk(r['text']):
                 continue
-            if (r['font'] or '') not in _YAHEI:
+            if not _is_yahei_variant(r['font']):
                 _cn_bad.append('p%d %s' % (s.pos, r['font'] or '未解析出字体'))
     _cn_bad = sorted(set(_cn_bad))
     if not _cn_bad:
-        results.append(f"+3：全篇中文字体统一为模板主题字体 Microsoft YaHei，未混入 Calibri 等原主题西文字体承担中文（39 页中文 run 全部由 Microsoft YaHei 承担）")
+        results.append(f"+3：全篇中文字体统一为 Microsoft YaHei，接受微软雅黑及其变体，未混入 Calibri 等原主题西文字体承担中文（39 页中文 run 全部由 Microsoft YaHei 承担）")
     else:
-        results.append(f"+0：全篇中文字体统一为模板主题字体 Microsoft YaHei，未混入 Calibri 等原主题西文字体承担中文（{len(_cn_bad)} 处异常：{'、'.join(_cn_bad[:8])}）")
+        results.append(f"+0：全篇中文字体统一为 Microsoft YaHei，接受微软雅黑及其变体，未混入 Calibri 等原主题西文字体承担中文（{len(_cn_bad)} 处异常：{'、'.join(_cn_bad[:8])}）")
 
     # +3：数字、编号与英文标签改用模板的 Arial（模板中卡片序号、PART 01、
     #     THANKS FOR YOUR TIME 均为 Arial），未沿用原稿的 Aptos
@@ -1629,7 +1646,6 @@ def _evaluate_impl(pkg, slides, result):
     #   ③ 其余数字/英文位置只要求不回落 Calibri 等原主题西文字体，也不得留第三方字体。
     #   ④ 全篇任何位置（含东亚字体槽）都不得再出现原稿的 Aptos。
     #   ⑤ 裁定①：被完整遮挡的文字在渲染上看不见，不参与样板位置的核查。
-    _ASCII_OK = ('Arial',) + _YAHEI
     _ascii_bad = []
     _aptos = []
     _spot_bad = []
@@ -1652,7 +1668,7 @@ def _evaluate_impl(pkg, slides, result):
             if any(ord(ch) > 0xFF for ch in t):
                 continue
             _face = r['latin'] or ''
-            if _face not in _ASCII_OK:
+            if _face != 'Arial' and not _is_yahei_variant(_face):
                 _ascii_bad.append('p%d “%s”=%s' % (s.pos, t.strip()[:8], _face or '未解析出字体'))
             if s.occluded(_i):
                 continue
@@ -1685,6 +1701,24 @@ def _evaluate_impl(pkg, slides, result):
         if _aptos:
             _why = (_why + '；' if _why else '') + '仍有 Aptos：' + '、'.join(_aptos[:6])
         results.append(f"+0：数字、编号与英文标签改用模板的 Arial（模板中卡片序号、PART 01、THANKS FOR YOUR TIME 均为 Arial），未沿用原稿的 Aptos（{_why}）")
+
+    # +1：字体名沿用模板与原稿的 "Microsoft YaHei" 写法，改写为本地化别名"微软雅黑"也可，接受微软雅黑变体
+    _cn_seen = 0
+    _fname_bad = []
+    for s in slides:
+        for _i, _sh, _p, r in s.runs():
+            if not _has_cjk(r['text']):
+                continue
+            _cn_seen += 1
+            for _cand in (r['font'], r.get('ea_decl'), r.get('latin_decl')):
+                if _cand and not _is_yahei_variant(_cand):
+                    if _cand == r['font'] or (_cand == r.get('ea_decl')):
+                        _fname_bad.append('p%d %s' % (s.pos, _cand))
+    _fname_bad = sorted(set(_fname_bad))
+    if _cn_seen > 0 and not _fname_bad:
+        results.append(f"+1：字体名沿用模板与原稿的 \"Microsoft YaHei\" 写法，改写为本地化别名\"微软雅黑\"也可，接受微软雅黑变体（{_cn_seen} 处中文 run 均规范沿用 Microsoft YaHei/微软雅黑及其变体）")
+    else:
+        results.append(f"+0：字体名沿用模板与原稿的 \"Microsoft YaHei\" 写法，改写为本地化别名\"微软雅黑\"也可，接受微软雅黑变体（{'、'.join(_fname_bad[:6]) or '未见有效中文 run'}）")
 
     CONTENT_PAGES = [s for s in slides if page_kind(s.pos) == 'content']
 
@@ -1811,6 +1845,36 @@ def _evaluate_impl(pkg, slides, result):
         results.append(f"+1：内容页主标题下的过渡副标题按模板放大到 11.5 磅一档并保持左对齐（{_sb_hit} 处过渡副标题均为 11.5 磅一档、左对齐）")
     else:
         results.append(f"+0：内容页主标题下的过渡副标题按模板放大到 11.5 磅一档并保持左对齐（{'、'.join(sorted(set(_sb_bad))[:6]) or '未识别到过渡副标题'}）")
+
+    # +1：主题文件（theme1.xml）的字体与配色方案一并替换为模板同款，而非仅在形状上逐个覆写
+    _theme_parts = sorted({s.theme for s in slides if s.theme})
+    if not _theme_parts and 'ppt/theme/theme1.xml' in pkg.names:
+        _theme_parts = ['ppt/theme/theme1.xml']
+    _tpl_core_clrs = {TPL_MAIN, TPL_SECOND, TPL_ORANGE, TPL_BG_DARK, TPL_TITLE[1], TPL_BODY_GREY}
+    _orig_core_clrs = {ORIG_MAIN[0], ORIG_MAIN[1], ORIG_ORANGE, ORIG_TITLE}
+    _thm_bad = []
+    if not _theme_parts:
+        _thm_bad.append('未找到主题文件 theme1.xml')
+    for _tp in _theme_parts:
+        _cs = pkg.clr_scheme(_tp)
+        _fs = pkg.font_scheme(_tp)
+        _cvals = set(_cs.values())
+        _hit_tpl = _cvals & _tpl_core_clrs
+        _hit_orig = _cvals & _orig_core_clrs
+        if TPL_MAIN not in _cvals or len(_hit_tpl) < 2:
+            _thm_bad.append('%s 配色方案未替换为模板色系（仅命中 %s）' % (_tp.split('/')[-1], sorted(_hit_tpl)))
+        if _hit_orig:
+            _thm_bad.append('%s 仍残留原稿主题色 %s' % (_tp.split('/')[-1], sorted(_hit_orig)))
+        _ea_f = [(_fs.get(k) or '') for k in ('+mj-ea', '+mn-ea')]
+        _lt_f = [(_fs.get(k) or '') for k in ('+mj-lt', '+mn-lt')]
+        if not any(_is_yahei_variant(x) for x in _ea_f + _lt_f):
+            _thm_bad.append('%s 字体方案未设为 Microsoft YaHei/微软雅黑（%s）' % (_tp.split('/')[-1], _fs))
+        if any(x in ('Aptos', 'Calibri') for x in _lt_f):
+            _thm_bad.append('%s 西文字体方案仍为 %s' % (_tp.split('/')[-1], _lt_f))
+    if not _thm_bad:
+        results.append(f"+1：主题文件（theme1.xml）的字体与配色方案一并替换为模板同款，而非仅在形状上逐个覆写（主题文件字体与配色方案均已替换为模板同款）")
+    else:
+        results.append(f"+0：主题文件（theme1.xml）的字体与配色方案一并替换为模板同款，而非仅在形状上逐个覆写（{'；'.join(_thm_bad[:4])}）")
 
     # +5：卡片序号徽标改为模板样式——0.52–0.58 英寸圆形/圆角块，填充在 109D9B 与
     #     F4A53A 之间交替，内含 Arial 加粗白色数字
@@ -2108,6 +2172,64 @@ def _evaluate_impl(pkg, slides, result):
         results.append(f"+1：画布仍为 13.333 × 7.5 英寸（16:9），未因换模板而改动版式尺寸（实测 {cw:.4f} × {ch:.4f} 英寸）")
     else:
         results.append(f"+0：画布仍为 13.333 × 7.5 英寸（16:9），未因换模板而改动版式尺寸（实测 {cw} × {ch} 英寸）")
+
+    # +3：第3、8 页分节页的 1672×941 满版配图仍在页内并保持满版效果，未被裁小、缩成小图或删除
+    def _img_px(blob):
+        try:
+            if blob[:8] == b'\x89PNG\r\n\x1a\n' and len(blob) >= 24:
+                return (int.from_bytes(blob[16:20], 'big'), int.from_bytes(blob[20:24], 'big'))
+            if blob[:2] == b'\xff\xd8':
+                i = 2
+                while i < len(blob) - 9:
+                    if blob[i] != 0xFF:
+                        i += 1
+                        continue
+                    mk = blob[i + 1]
+                    seg = int.from_bytes(blob[i + 2:i + 4], 'big')
+                    if 0xC0 <= mk <= 0xCF and mk not in (0xC4, 0xC8, 0xCC):
+                        return (int.from_bytes(blob[i + 7:i + 9], 'big'),
+                                int.from_bytes(blob[i + 5:i + 7], 'big'))
+                    i += 2 + seg
+        except Exception:
+            pass
+        return None
+
+    _sec_pic_bad = []
+    _by_pos = {s.pos: s for s in slides}
+    for _sp in (3, 8):
+        _s = _by_pos.get(_sp)
+        if _s is None:
+            _sec_pic_bad.append('缺第 %d 页' % _sp)
+            continue
+        _full_ok = False
+        _found_pics = []
+        for _i, _sh in enumerate(_s.shapes):
+            if _sh['kind'] != 'pic' or not _sh['media'] or _sh['media'] not in pkg.names:
+                continue
+            _r = _sh['rect']
+            _px = _img_px(pkg.zf.read(_sh['media']))
+            _sr = _sh.get('src_rect') or {}
+            _found_pics.append((_r, _px, _sr))
+            _box_full = (_r is not None
+                         and _near(_r[0], 0.0, POS_TOL) and _near(_r[1], 0.0, POS_TOL)
+                         and _near(_r[2], cw or 13.333, SIZE_TOL)
+                         and _near(_r[3], ch or 7.5, SIZE_TOL))
+            _px_ok = (_px is not None and abs(_px[0] - 1672) <= 2 and abs(_px[1] - 941) <= 2)
+            _crop_ok = all(abs(v) <= 5000 for v in _sr.values())
+            if _box_full and _px_ok and _crop_ok:
+                _full_ok = True
+                break
+        if not _full_ok:
+            if not _found_pics:
+                _sec_pic_bad.append('第 %d 页缺失满版配图' % _sp)
+            else:
+                _r0, _px0, _sr0 = _found_pics[0]
+                _sec_pic_bad.append('第 %d 页配图不合（rect=%s 像素=%s 裁剪=%s）'
+                                    % (_sp, _r0, _px0, _sr0 or '无'))
+    if not _sec_pic_bad:
+        results.append(f"+3：第3、8 页分节页的 1672×941 满版配图仍在页内并保持满版效果，未被裁小、缩成小图或删除（第 3、8 页均保留 1672×941 满版无裁切配图）")
+    else:
+        results.append(f"+0：第3、8 页分节页的 1672×941 满版配图仍在页内并保持满版效果，未被裁小、缩成小图或删除（{'；'.join(_sec_pic_bad)}）")
 
     # +3：如替换或新增插图，使用与新配色一致的自制配图，未直接搬用风格模板自带的
     #     素材照片（如 template_img_*.png），也未让同一张模板图重复出现在多页

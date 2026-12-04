@@ -3,21 +3,42 @@
   "instruction": "Modify the PPT by applying a different slide transition to each slide, but use the same transition on the first and last slides.",
   "rubrics": {
     "dim1": [
-      "The delivered file is in .ppt or .pptx format and can be opened, edited, and presented normally.",
-      "If the file cannot be opened, the number of slides differs significantly from the required count, most slides have no transitions, or the slide content is severely damaged, the score for dimension 1 is 0."
+      "The deliverable is 1 PowerPoint presentation (.pptx) that opens normally. If it is corrupt and cannot open, or reports unreadable content and requires repair before use, the total completion score is immediately 0."
     ],
     "dim2": [
-      "+1: Slide 1, the cover slide: Apply one slide transition.",
-      "+1: Slide 35, the closing slide: The transition type, direction, duration, and trigger method are exactly the same as on slide 1.",
-      "+1: Apply a slide transition to every slide from slide 2 through slide 34 (+1 point for one slide with a transition, +2 points for two slides with transitions, and so on).",
-      "+5: Transition uniqueness from slide 2 through slide 34: The \"transition type + direction or subtype\" combinations on all 33 slides are all different from one another. None of slides 2 through 34 uses the transition effect combination shared by slides 1 and 35.",
-      "+5: Transition triggering on all 35 slides: Retain the \"On Mouse Click\" slide-advance function on every slide. Do not enable automatic slide advancement after a fixed time, so the slides do not advance on their own during the presentation. The duration is approximately 0.5 to 1.5 seconds, with a moderate speed and no excessively slow waiting.",
-      "-3: The PPT does not contain 35 slides.",
-      "-3: Existing text, images, tables, charts, or slide numbers on any two or more slides are deleted, moved, or obscured.",
-      "-1: The file contains comments, red markings, temporary explanatory text, or extra blank slides.",
-      "-3: Transition sounds on all 35 slides do not include explosion sounds, applause, or other irrelevant sound effects.",
-      "-3: Presentation effects across all 35 slides: No black screen, white screen, slide flickering, or ghost image of the previous slide appears during transitions.",
-      "-5: Original PPT functionality: Object animations, internal navigation, hyperlinks, or the playback order become nonfunctional as a result of adding slide transitions."
+      "+5: All 35 slides have transitions set on the slides themselves, stored after each slide's color-mapping node. They can be inspected individually on the Transitions tab and actually trigger on all 35 slides during sequential playback. No slide has no transition or relies solely on inheritance from a master/layout.",
+      "+5: Transition configurations are pairwise distinct across the 33 slides from slide 2 through slide 34. When an effect family is reused, different directions or options distinguish it, such as Wipe from bottom/right/top, Strips from bottom-left/bottom-right/top-right, or Wheel with 1/2/3/4 spokes. No two slides use exactly the same effect-plus-direction/options combination.",
+      "+5: Slides 2–34 use at least 18 transition types, counting by effect name rather than treating different directions/options as separate types. They cover families such as Fade, Wipe, Push, Cover, Split, Blinds, Checkerboard, Comb, Random Bars, Wheel, Strips, and Shape. No credit if a few effect types are repeatedly given different directions to fill all 35 slides and there are fewer than 15 types.",
+      "+5: At least 5 enhanced transition types introduced after PowerPoint 2010 are used, such as Morph, Ripple, Prism, Doors, Page Curl, Airplane, Peel Off, and Flash. Every enhanced-effect occurrence is wrapped in a compatibility container, mc:AlternateContent with mc:Choice/mc:Fallback, and has a classic-effect fallback so playback does not become transition-free in unsupported versions or WPS.",
+      "+5: Slide 1's cover and slide 35's closing thanks use exactly the same transition, matching in effect name, direction/options, speed, and duration, creating matching opening and closing effects.",
+      "+3: The transition type used on slides 1 and 35 does not appear again on slides 2–34, making the opening and closing transitions unique and recognizable within the presentation.",
+      "+1: The opening/closing effect is restrained and formal, such as Morph, Fade, or Fade Through Black, appropriate to the cover text \"智慧园区背景下／再生水回用管网更新项目／风险因素识别与治理策略研究\" and closing text \"敬请各位评审老师／批评指正／Thank you\". Distracting effects such as Honeycomb, Explosion, or Random are not used there.",
+      "+3: Transitions have explicit durations: at least 30 slides include duration parameters within 0.5–2.0 seconds. Durations have faster and slower tiers, with the opening and closing slides using a slower 1.2–1.5 seconds and at least 3 distinct duration values overall, rather than all 35 slides using one default speed.",
+      "+3: The five dark-background section dividers, slides 3, 11, 16, 28, and 32, titled \"01 Part 研究概述\", \"02 Part 利益相关者识别及风险因素分析\", \"03 Part 风险网络分析及关键因素检验\", \"04 Part 治理策略分析及模型构建\", and \"05 Part 结论与展望\", use mutually different transition effects, each also different from the immediately preceding and following body slides.",
+      "+3: All transitions across the 35 slides are standard effects directly identifiable, selectable, and replaceable in the Transitions gallery, with fully readable direction/options parameters. There are no invented effect names, empty transition nodes with missing parameters, unclosed transition nodes, or undeclared namespace prefixes.",
+      "-5: The delivered presentation does not contain 35 slides because slides were added, deleted, or split into multiple slides.",
+      "-5: The existing slide order is changed or rearranged from: cover → contents → 01 Part 研究概述 → 1.1 研究背景 → 1.2 研究现状 → 1.3 研究目的、内容和意义 → 1.4 研究内容 → 1.5 研究意义 → 1.6 研究方法 → 1.7 技术路线 → 02 Part → 2.1 利益相关者分析 → 2.2 风险因素初始清单 → 2.3 访谈修订后的因素编码 → 2.4 调查问卷设计 → 03 Part → analysis slides 3.1 through 3.11 → 04 Part → 4.1 分阶段治理策略 → 4.2 利益相关者视角的治理策略 → 4.3 治理策略模型构建 → 05 Part → 5.1 主要工作结论 → 5.2 研究不足与展望 → closing thanks.",
+      "-5: The shape composition of any slide changes through deleted shapes, added decorative shapes, or split/merged shapes, such as changes from the existing 20 shapes on the contents slide, 32 on the technical-route slide, 75 on the block-model-analysis slide, 52 on the key-risk-factor-ranking slide, or 43 on the key-factor-testing slide.",
+      "-5: Text on any slide is rewritten, removed, or added, such as replacing \"3.8 熵权-TOPSIS 法确定关键因素\", deleting English subsection subtitles, replacing research conclusions, or adding unrequested explanatory text.",
+      "-5: Unrequested entrance, emphasis, or exit animations or animation timelines are added to slide elements, making titles, colored blocks, or body entries appear one by one instead of showing the whole slide at once.",
+      "-5: Any entire slide is converted to one bitmap or flattened into a group so its titles, colored blocks, numbered circles, and body text boxes cannot be selected and edited individually.",
+      "-3: Slide dimensions are not 33.87cm×19.05cm (12191365×6858000 EMU, 16:9), having been changed to 4:3 or another custom size.",
+      "-3: Page backgrounds are changed: the 7 dark-blue pages comprising the cover, five section dividers, and closing slide are not 0F3554, or the 28 body slides do not have the light F6FAFC background.",
+      "-3: The overall palette no longer uses orange F39B4A, teal 2E8D97, dark blues 103A5E and 1E2F3B, light gray-blues AFC3CC and D2E2E9, and white FFFFFF, because of global palette replacement or uniform recoloring of blocks.",
+      "-3: Fonts no longer follow Chinese 微软雅黑 plus Western Arial, having been replaced by 宋体, 等线, or other fonts.",
+      "-3: The text-size hierarchy is globally enlarged or reduced, disrupting the relationships between the cover's 31-point main title, section dividers' 44-point numbers and 31-point Part titles, closing slide's 33-point main text, 28 body slides' 23-point subsection titles, and 6.4–15-point body text.",
+      "-3: The cover or closing slide fails to retain the original line breaks, wording, or positions. The cover has six text items: \"智慧园区背景下\", \"再生水回用管网更新项目\", \"风险因素识别与治理策略研究\", \"毕业论文预答辩\", \"答辩人：周昱辰    指导教师：陈若澜\", and \"Urban Reclaimed Water Network Renewal · Risk Governance\". The closing slide has three: \"敬请各位评审老师\", \"批评指正\", and \"Thank you\".",
+      "-3: The contents slide's \"目录\", \"Contents\", or five entries 01–05—\"研究概述\", \"利益相关者识别及风险因素分析\", \"风险网络分析及关键因素检验\", \"治理策略分析及模型构建\", and \"结论与展望\"—have omissions, changed characters, or incorrect numbering.",
+      "-3: Subsection numbering or Chinese/English correspondence is changed, skipped, missing, or mismatched, including 1.1 研究背景 Research background, 1.7 技术路线 Technical route, 2.3 访谈修订后的因素编码 Revised coding system, 3.2 块模型分析 Block model, 3.8 熵权-TOPSIS 法确定关键因素 Entropy weight TOPSIS, 4.3 治理策略模型构建 Governance model, and 5.2 研究不足与展望 Limitations & outlook.",
+      "-3: Shapes on any slide are moved or resized, causing misalignment between text and colored blocks, text overlap, or content extending beyond page boundaries.",
+      "-3: Unrequested transition settings are added: automatic slide advancement timed in seconds prevents the presenter from clicking at their own speaking pace, or transition sounds such as chimes, applause, or a typewriter are added.",
+      "-3: The 1 slide master or 2 slide layouts are deleted or replaced, or additional masters/layouts are added.",
+      "-1: The \"公开交流版\" label at the lower left of any of the 28 body slides is deleted, rewritten, or moved.",
+      "-1: Automatic page-number fields used across the 35 slides are deleted or replaced with manually typed fixed numbers, so numbering no longer updates automatically when slides are added or removed.",
+      "-1: Transition settings are also written into slide masters or layouts, causing subsequently added slides to inherit the same transition automatically.",
+      "-1: Ancillary parts are removed or altered: any of the 35 notes pages or the notes master is deleted or given unrequested speaker-script text, or the 23 WPS diagram-frame tags (KSO_WM_DIAGRAM_VIRTUALLY_FRAME) associated with the technical-route slide are removed, destroying its editable diagram framework.",
+      "-1: File-identification information is changed: descriptive prefixes/suffixes such as \"更新版\", \"论文预答辩\", or \"切换动画版\" are added instead of retaining the filename \"智慧园区再生水管网\"; or the document-properties part is missing or rewritten to unrelated values (an empty title, subject, author, or last modified by does not lose points).",
+      "-1: Unrequested extra files are delivered with the presentation, such as explanatory documents, scripts, logs, temporary files, or separate presentations split from sections."
     ]
   }
 }

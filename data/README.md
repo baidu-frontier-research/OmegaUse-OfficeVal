@@ -18,8 +18,8 @@ The dataset comprises **100 tasks** collected from real office scenarios.
 
 ## Directory Structure
 
-Each task is described by two parallel JSON files that share the same identifier,
-`officeval_001` through `officeval_100`:
+For each identifier from `officeval_001` through `officeval_100`, this directory
+contains a task definition and an evaluation rubric in both Chinese and English.
 
 ```
 data/
@@ -117,22 +117,24 @@ https://huggingface.co/datasets/baidu-frontier-research/OmegaUse-OfficeVal/resol
   English in `rubrics-en/`.
 
 - **`rubrics`** *(object)* — The task evaluation rubric, split into two dimensions.
-  Each dimension is a list of checkable requirement strings. The English version
-  faithfully preserves the scoring prefixes, numerical constraints, ordering,
-  and evaluation semantics of the Chinese version.
+  Each dimension is a list of strings. Both languages use the same item order
+  and scoring weights.
   - **`dim1`** — *Usability rubric.* Basic usability requirements that the
     delivered artifact must satisfy (e.g., correct file format, the file opens
-    normally, content/layout is not corrupted, the file remains editable). If any
-    usability item fails, the task scores zero and the completion rubric is not
-    evaluated further.
+    normally, content/layout is not corrupted, the file remains editable). If
+    a deliverable fails a usability check, the task rubric specifies how this
+    affects scoring. For example, task 001 assigns zero to each unusable Word
+    file and still scores the usable files.
   - **`dim2`** — *Task-completion rubric.* Fine-grained, user-centered scoring
     points that measure how well the specific task requirements are met. Positive
-    items (prefixed `+n`) reward correctly completed requirements; negative items
-    (prefixed `-n`) penalize unintended changes or avoidable damage that increase
-    the user's downstream repair cost. The leading integer denotes the discrete
-    weight of the item.
+    items (prefixed `+n`) reward correctly completed requirements. Negative items
+    (prefixed `-n` or `−n`) penalize unintended changes or avoidable damage that
+    increase the user's downstream repair cost. The signed integer gives the
+    item's weight. Some entries give prerequisites or scoring notes.
 
 ### Example
+
+These excerpts show the first input file and the beginning of each rubric for task 001.
 
 `tasks/officeval_001.json`
 
@@ -161,8 +163,8 @@ https://huggingface.co/datasets/baidu-frontier-research/OmegaUse-OfficeVal/resol
   "id": "officeval_001",
   "instruction": "按照下述要求修改给到你的word文档\n1、...",
   "rubrics": {
-    "dim1": ["交付文件为Word格式，扩展名为.doc，文件可正常打开。", "..."],
-    "dim2": ["+1：学历案内含“课时学习目标”标题且标题下无内容，...", "..."]
+    "dim1": ["交付物为 8 个可正常打开的 Word 文档（.docx），内容为可单独点选、编辑的文字与表格（非整页位图或截图粘贴）。..."],
+    "dim2": ["+1：保留\"一、课时学习目标\"标题文字，且该标题所在单元格内不再出现任何目标描述文字...", "..."]
   }
 }
 ```
@@ -195,11 +197,10 @@ https://huggingface.co/datasets/baidu-frontier-research/OmegaUse-OfficeVal/resol
   "instruction": "Modify the provided Word documents according to the following requirements:\n1. Delete the content under \"Lesson Learning Objectives\" and \"Lesson Assessment Tasks\" (but keep the headings).\n2. ...",
   "rubrics": {
     "dim1": [
-      "The delivered files are in Word format, have the .doc extension, and can be opened normally.",
-      "..."
+      "The deliverables are 8 Word documents (.docx) that open normally, containing individually selectable and editable text and tables, ..."
     ],
     "dim2": [
-      "+1: The lesson learning plan contains the \"Lesson Learning Objectives\" heading, with no content under the heading. (Add 1 point if any one of the eight files meets this criterion, 2 points if two files meet it, and so on.)",
+      "+1: Retain the heading text \"一、课时学习目标\", with no objective descriptions remaining in its table cell ...",
       "..."
     ]
   }
@@ -217,16 +218,17 @@ https://huggingface.co/datasets/baidu-frontier-research/OmegaUse-OfficeVal/resol
   Financial Data (4).
 - **Human labor time (min):** min 5, max 501, mean ≈ 139.
 - **Task price proxy (yuan):** min 6, max 200, mean ≈ 47.
-- **Price source:** `explicit_price` for 19 tasks, `estimated_price` for 81 tasks.
+- **Price source:** `explicit_price` for 20 tasks, `estimated_price` for 80 tasks.
 
 ## Evaluation
 
 OmegaUse-OfficeVal is evaluated with deterministic, code-based verifiers on the
 final delivered artifacts rather than on a fixed execution trajectory. Agents may
 use GUI actions, scripts, APIs, or hybrid strategies to complete a task. A task
-score is computed in two stages: an artifact must first pass **all** usability
-(`dim1`) items; its normalized completion score is then computed from the weighted
-positive and negative task-completion (`dim2`) items, lower-bounded at zero.
+score follows the usability conditions (`dim1`) and the weighted completion
+criteria (`dim2`) in its rubric. Each task defines how to combine credits and
+penalties. For example, the rubric for task 071 allows a negative raw score.
+The evaluation framework records a negative total as zero in its JSON and CSV reports.
 
 ## Data Construction & Privacy
 
@@ -242,7 +244,7 @@ intent, constraints, and task-critical details.
 ```bibtex
 @inproceedings{omegause_officeval_2026,
   title     = {OmegaUse-OfficeVal: Benchmarking LLM Agents on Long-Horizon Office-Suite Tasks with Economic Grounding},
-  booktile={tech report}
-  year = {July, 2026}
+  booktitle = {tech report},
+  year      = {July, 2026}
 }
 ```

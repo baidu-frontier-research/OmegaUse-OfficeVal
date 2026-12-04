@@ -991,7 +991,7 @@ def _evaluate_impl(file_path, result):
            and abs((tbl_left or 0) - margin_right) <= tol_w
            and len(metric_w) == 7 and (max(metric_w) - min(metric_w)) <= 9144
            and not any(_tc_manual_break(tc) for tc in hdr_cells))
-    _plus(3, "表格宽度约 10972800 EMU（约11.43英寸）、左右留白之差不超过0.1英寸，且除年份列外的"
+    _plus(3, "表格宽度约 10972800 EMU（约12英寸）、左右留白之差不超过0.1英寸，且除年份列外的"
              "各指标列列宽彼此相等、列宽足以容纳表头文字而无需手动折行或插入换行符", p08)
 
     # [P09 +1] 第5、6页左上角页面标题文本框：微软雅黑24磅加粗233142，且题名点题。

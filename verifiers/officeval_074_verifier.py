@@ -31,8 +31,8 @@ SCRIPT_ID = "074"
 # 满分只统计加分项：+5 全篇覆盖 + 11×(+3) 各类元素 + 2×(+1) 专项 = 40
 MAX_SCORE_TOTAL = 40
 
-# dim2 各条的满分增量，必须与 _evaluate_impl 内 results 的追加顺序严格一致。
-# 正值为加分项（计入满分），负值为减分项（命中即扣，不计入满分）。
+# dim2 各条的满分增量，必须与 _evaluate_impl 内 results 的追加顺序严格一致（与细则 47 条一一对应）。
+# 正值为加分项（14 条，计入满分 +40），负值为减分项（33 条，命中即扣，合计 -83，不计入满分）。
 _MAX_DELTAS_ORDER = [
     5,    # 01 全篇 46 页无中文残留
     3,    # 02 第1页封面主标题·副标题·右上角徽章英译
@@ -51,35 +51,40 @@ _MAX_DELTAS_ORDER = [
     -3,   # 15 页数页序与内容对应关系被改动
     -3,   # 16 画布不再是 13.333 × 7.5 英寸
     -3,   # 17 任一页面形状对象数量减少
-    -1,   # 18 封面主标题字号/字色被改动
-    -1,   # 19 封面副标题字号/字色被改动
-    -1,   # 20 满版底图上方深色遮罩被改动
-    -1,   # 21 目录 PART 条目标题与说明文字字号/字色被改动
-    -3,   # 22 章节分隔页两位数序号字号/字色被改动
-    -3,   # 23 章节分隔页标题与导语字号/字色被改动
-    -5,   # 24 内容页顶部主标题字号/字色被改动
-    -5,   # 25 卡片正文段落字号/字色被改动
-    -3,   # 26 过渡副标题字号/字色被改动
-    -3,   # 27 卡片小标题字号/字色被改动
-    -3,   # 28 加粗状态被改动
-    -3,   # 29 对齐方式被改动
-    -3,   # 30 指标磁贴字号/字色被改动
-    -3,   # 31 第16页对比行与结论句字号/字色被改动
-    -3,   # 32 第36页对比行与结论句字号被改动
-    -3,   # 33 流程步骤序号与步骤名称字号被改动
-    -1,   # 34 第18页横幅句与横幅底色被改动
-    -1,   # 35 第5页强调句被改动
-    -1,   # 36 第24页"放大路径"标题与说明被改动
-    -3,   # 37 底部页脚导航字号/字色被改动
-    -1,   # 38 页面底色·顶部色条·卡片底板填充或圆角被改动
-    -5,   # 39 配图图像数据未逐字节保持一致
-    -3,   # 40 配图裁剪范围·摆放·叠放层次被改动
-    -3,   # 41 说明性文字被删除或改写
-    -1,   # 42 编号类文字被改写或丢失
-    -1,   # 43 署名·机构名·地名等实体名称取值被改动
-    -5,   # 44 英文使行距被压缩（写入 lnSpcReduction）
+    -1,   # 18 封面主标题字号/加粗/字色/文本框几何被改动
+    -5,   # 19 英文使行距被压缩（写入 lnSpcReduction）
+    -1,   # 20 封面副标题字号/字色被改动
+    -1,   # 21 封面右上角圆角徽章字号/加粗/字色/对齐/填充被改动
+    -1,   # 22 满版底图上方深色遮罩被改动
+    -1,   # 23 目录 PART 条目标题与说明文字字号/加粗/字色被改动
+    -3,   # 24 章节分隔页两位数序号字号/加粗/字色被改动
+    -3,   # 25 章节分隔页标题与导语字号/加粗/字色被改动
+    -5,   # 26 内容页顶部主标题字号/加粗/字色/文本框几何被改动
+    -5,   # 27 卡片正文段落字号/字色被改动
+    -3,   # 28 过渡副标题字号/字色被改动
+    -3,   # 29 卡片小标题字号/加粗/字色被改动
+    -3,   # 30 各页标题与正文的加粗状态被改动
+    -3,   # 31 各页文字的对齐方式被改动
+    -3,   # 32 指标磁贴字号/加粗/字色/对齐被改动
+    -3,   # 33 第16页对比行与结论句字号/加粗/字色/对齐被改动
+    -3,   # 34 第36页对比行与结论句字号/加粗/对齐被改动
+    -3,   # 35 流程步骤序号与步骤名称字号/加粗及窄标签框被拉宽
+    -1,   # 36 第18页横幅句字号/加粗/字色/对齐与横幅底色被改动
+    -1,   # 37 第5页强调句字号/加粗/字色/对齐被改动
+    -1,   # 38 第24页"放大路径"标题字号/加粗与说明字号被改动
+    -3,   # 39 底部页脚导航字号/字色/文本框几何被改动
+    -1,   # 40 页面底色·顶部色条·卡片底板填充或圆角被改动
+    -1,   # 41 纯装饰形状被写入空文本框或空段落
+    -5,   # 42 配图图像数据未逐字节保持一致
+    -3,   # 43 配图裁剪范围·摆放·叠放层次被改动
+    -3,   # 44 说明性文字被删除或改写
+    -1,   # 45 编号类文字被改写或丢失
+    -1,   # 46 署名·机构名·地名等实体名称取值被改动
+    -3,   # 47 为容纳英文而调整文本框位置、尺寸、内边距或垂直锚点
 ]
 assert sum(d for d in _MAX_DELTAS_ORDER if d > 0) == MAX_SCORE_TOTAL
+assert sum(d for d in _MAX_DELTAS_ORDER if d < 0) == -83
+assert len(_MAX_DELTAS_ORDER) == 47
 
 _NS_A = "http://schemas.openxmlformats.org/drawingml/2006/main"
 _NS_P = "http://schemas.openxmlformats.org/presentationml/2006/main"
@@ -114,20 +119,25 @@ _ENTITY_STOP = frozenset({
     "research", "group", "team", "work", "task", "force", "study", "office",
 })
 
-# 细则中「为容纳英文而调整文本框的位置、尺寸、内边距或垂直锚点」一条已在评测口径
-# 中删除（英文本身比中文长，允许为容纳英文调整文本框）。经确认，【封面主标题】
-# 【内容页主标题】【底部页脚】等条目内含的文本框几何子句（如 L0.65/T0.52/W9.30/
-# H0.50）随该条一并豁免，一律不参与判定；本开关仅为留档，正常评测不应改动
-_JUDGE_TEXTBOX_GEOMETRY = False
+# 按细则严格启用文本框几何判定（封面主标题、内容页主标题、底部页脚、窄步骤标签框及独立几何条）
+_JUDGE_TEXTBOX_GEOMETRY = True
 
-# 细则规定的文本框几何（英寸：左/上/宽/高），已随文本框调整条豁免，仅留档备查
+# 细则规定的文本框几何（英寸：左/上/宽/高）
 _BOX_COVER_TITLE = (0.66, 1.70, 5.10, 1.30)
 _BOX_MAIN_TITLE = (0.65, 0.52, 9.30, 0.50)
 _BOX_FOOTER = (0.55, 7.14, 12.15, 0.22)
+_NARROW_STEP_PAGES = frozenset({33, 34, 37})
+_NARROW_STEP_MAX_W = 0.56
 
 # 第33页配图应有的几何；封面与结束页配图应满版
 _PIC_P33 = (0.70, 1.45, 5.60, 4.90)
 _PIC_FULL = (0.00, 0.00, 13.333, 7.50)
+
+# 原稿中本身就自带空 txBody 的 8 个对比条占位形状（第16/36页各4个），不属于交付稿额外写入的空文本框
+_BASELINE_EMPTY_TX = frozenset({
+    (16, "Text 6"), (16, "Text 15"), (16, "Text 24"), (16, "Text 33"),
+    (36, "Text 6"), (36, "Text 15"), (36, "Text 24"), (36, "Text 33"),
+})
 
 def _a(tag):
     return "{%s}%s" % (_NS_A, tag)
@@ -185,7 +195,7 @@ def _parse_slide(xml_bytes):
     """
     root = ET.fromstring(xml_bytes)
     info = {"sp": 0, "pic": 0, "t": {}, "seq": [], "f": [], "p": [],
-            "lnsp": 0, "fsc": 0}
+            "lnsp": 0, "fsc": 0, "empty_tx": []}
     for sp in root.iter(_p("sp")):
         info["sp"] += 1
         cnv = sp.find(".//" + _p("cNvPr"))
@@ -199,8 +209,17 @@ def _parse_slide(xml_bytes):
                 info["f"].append("%s:%s:%s" % (
                     geom.get("prst") if geom is not None else "custom", color,
                     "%.2fx%.2f" % (box[2], box[3]) if box else "-"))
+        tx_body = sp.find(_p("txBody"))
+        body_pr = tx_body.find(_a("bodyPr")) if tx_body is not None else None
+        ins = None
+        anchor = None
+        if body_pr is not None:
+            ins = [_inch(body_pr.get(k)) for k in ("lIns", "rIns", "tIns", "bIns")]
+            anchor = body_pr.get("anchor")
         runs, npara, text = [], 0, ""
+        has_any_para = False
         for para in sp.iter(_a("p")):
+            has_any_para = True
             p_pr = para.find(_a("pPr"))
             algn = (p_pr.get("algn") if p_pr is not None else None) or "l"
             ptext = "".join(t.text or "" for t in para.iter(_a("t")))
@@ -221,9 +240,12 @@ def _parse_slide(xml_bytes):
                 info["fsc"] += 1
         if runs:
             item = {"r": runs, "np": npara, "b": box, "txt": text,
-                    "name": name, "idx": len(info["seq"])}
+                    "name": name, "idx": len(info["seq"]),
+                    "ins": ins, "anchor": anchor}
             info["seq"].append(item)
             info["t"].setdefault(name, []).append(item)
+        elif not text.strip() and tx_body is not None and has_any_para:
+            info["empty_tx"].append(name)
     for pic in root.iter(_p("pic")):
         info["pic"] += 1
         box = _shape_box(pic.find(_p("spPr")))
@@ -675,17 +697,35 @@ def _evaluate_impl(file_path, result):
     shrink += ["p%d/%s 文本框缺失" % t for t in missing]
     penalty(3, "任一页面中的形状对象数量减少", bool(shrink), _fmt(shrink))
 
-    # 18 -1：封面主标题不满足 32 磅、颜色 FFFFFF（加粗另按【加粗状态】条计；
-    # 文本框几何按口径不再判定）
-    bad = _diff_runs(run_pairs, lambda p, r: p == 1 and r[0] == 3200, sz=True, col=True)
+    # 18 -1：封面主标题不满足 32 磅、加粗、颜色 FFFFFF，文本框位于 左 0.66 / 上 1.70 / 宽 5.10 / 高 1.30 英寸
+    bad = _diff_runs(run_pairs, lambda p, r: p == 1 and r[0] == 3200, sz=True, col=True, bold=True)
     bad += geo_bad_list(cls({3200}, pages={1}), _BOX_COVER_TITLE)
-    penalty(1, "封面主标题不满足 32 磅、颜色 FFFFFF", bool(bad), _fmt(bad))
+    penalty(1, "封面主标题不满足 32 磅、加粗、颜色 FFFFFF，文本框位于 0.66/1.70/5.10/1.30 英寸",
+            bool(bad), _fmt(bad))
 
-    # 19 -1：封面副标题不满足 13 磅、颜色 EAF7F4
+    # 19 -5：英文使行距被压缩——全篇文本体不得被写入行距压缩比例 lnSpcReduction，
+    # 34/12.5/10.5/9.2/8.2/7.8 磅等各类文字的行间距须保持原值
+    total_lnsp = sum(slide["lnsp"] for slide in deck["slides"])
+    penalty(5, "英文使行距被压缩（写入 lnSpcReduction）", total_lnsp > 0,
+            "%d 处文本体写入 lnSpcReduction" % total_lnsp)
+
+    # 20 -1：封面副标题不满足 13 磅、颜色 EAF7F4
     bad = _diff_runs(run_pairs, lambda p, r: p == 1 and r[0] == 1300, sz=True, col=True)
     penalty(1, "封面副标题不满足 13 磅、颜色 EAF7F4", bool(bad), _fmt(bad))
 
-    # 20 -1：满版底图上方的深色遮罩透明度被改动（封面 000000/82000 + 063D3B/92000；
+    # 21 -1：封面右上角圆角徽章须保持 8.2 磅、加粗、FFFFFF、居中，圆角矩形填充须保持 E5A63B
+    # （该徽章独立于下方 #30/#31/#40 判定，避免同一处缺陷跨条重复扣分）
+    badge_bad = _diff_runs(
+        run_pairs, lambda p, r: p == 1 and r[0] == 820,
+        sz=True, col=True, bold=True, algn=True)
+    cover = slide_of.get(1)
+    if cover is None or not any(
+            sig.startswith("roundRect:E5A63B:") for sig in cover["f"]):
+        badge_bad.append("p1 圆角矩形填充不是 E5A63B")
+    penalty(1, "封面右上角圆角徽章不满足 8.2 磅、加粗、颜色 FFFFFF、居中对齐，"
+            "其圆角矩形填充不满足 E5A63B", bool(badge_bad), _fmt(badge_bad))
+
+    # 22 -1：满版底图上方的深色遮罩透明度被改动（封面 000000/82000 + 063D3B/92000；
     # 章节分隔页 000000/62000 + 063D3B/78000。遮罩被删除、加深、变浅或换色均计；
     # 只比较色值与透明度，不比较遮罩尺寸）
     def alpha_fills(sig_list):
@@ -705,104 +745,115 @@ def _evaluate_impl(file_path, result):
             bad.append("p%d 遮罩 %s→%s" % (page, want, have))
     penalty(1, "满版底图上方的深色遮罩透明度被改动", bool(bad), _fmt(bad))
 
-    # 21 -1：7 条 PART 条目标题不满足 11.5 磅、颜色 0E7C7B 与 1F6E86 逐条交替，
+    # 23 -1：7 条 PART 条目标题不满足 11.5 磅、加粗、颜色 0E7C7B 与 1F6E86 逐条交替，
     # 其下方说明文字不满足 8.4 磅
-    bad = _diff_runs(run_pairs, lambda p, r: p == 2 and r[0] == 1150, sz=True, col=True)
+    bad = _diff_runs(run_pairs, lambda p, r: p == 2 and r[0] == 1150, sz=True, col=True, bold=True)
     bad += _diff_runs(run_pairs, lambda p, r: p == 2 and r[0] == 840, sz=True)
-    penalty(1, "目录 PART 条目标题不满足 11.5 磅与 0E7C7B/1F6E86 交替、说明不满足 8.4 磅",
+    penalty(1, "目录 PART 条目标题不满足 11.5 磅、加粗与 0E7C7B/1F6E86 交替、说明不满足 8.4 磅",
             bool(bad), _fmt(bad))
 
-    # 22 -3：章节分隔页的两位数序号不满足 48 磅、颜色 E5A63B
-    bad = _diff_runs(run_pairs, lambda p, r: r[0] == 4800, sz=True, col=True)
-    penalty(3, "章节分隔页两位数序号不满足 48 磅、颜色 E5A63B", bool(bad), _fmt(bad))
+    # 24 -3：章节分隔页的两位数序号不满足 48 磅、加粗、颜色 E5A63B
+    bad = _diff_runs(run_pairs, lambda p, r: r[0] == 4800, sz=True, col=True, bold=True)
+    penalty(3, "章节分隔页两位数序号不满足 48 磅、加粗、颜色 E5A63B", bool(bad), _fmt(bad))
 
-    # 23 -3：章节分隔页标题不满足 34 磅、颜色 FFFFFF；其下导语不满足 14 磅、颜色 EAF7F4
-    bad = _diff_runs(run_pairs, lambda p, r: r[0] == 3400, sz=True, col=True)
+    # 25 -3：章节分隔页标题不满足 34 磅、加粗、颜色 FFFFFF；其下导语不满足 14 磅、颜色 EAF7F4
+    bad = _diff_runs(run_pairs, lambda p, r: r[0] == 3400, sz=True, col=True, bold=True)
     bad += _diff_runs(run_pairs, lambda p, r: p in _SEC_PAGES and r[0] == 1400,
                       sz=True, col=True)
-    penalty(3, "章节分隔页标题不满足 34 磅 FFFFFF、导语不满足 14 磅 EAF7F4",
+    penalty(3, "章节分隔页标题不满足 34 磅、加粗 FFFFFF，导语不满足 14 磅 EAF7F4",
             bool(bad), _fmt(bad))
 
-    # 24 -5：内容页顶部主标题不满足 26 磅、颜色 112B2D（被整体缩放字号计）
-    bad = _diff_runs(run_pairs, lambda p, r: r[0] == 2600, sz=True, col=True)
+    # 26 -5：内容页顶部主标题不满足 26 磅、加粗、颜色 112B2D，文本框位于 0.65/0.52/9.30/0.50 英寸
+    bad = _diff_runs(run_pairs, lambda p, r: r[0] == 2600, sz=True, col=True, bold=True)
     bad += geo_bad_list(cls({2600}), _BOX_MAIN_TITLE)
-    penalty(5, "内容页顶部主标题不满足 26 磅、颜色 112B2D", bool(bad), _fmt(bad))
+    penalty(5, "内容页顶部主标题不满足 26 磅、加粗、颜色 112B2D 及文本框位置尺寸", bool(bad), _fmt(bad))
 
-    # 25 -5：卡片正文段落不满足 9.2 磅、颜色 112B2D（被整体缩放字号计）
+    # 27 -5：卡片正文段落不满足 9.2 磅、颜色 112B2D（被整体缩放字号计）
     bad = _diff_runs(run_pairs, lambda p, r: r[0] == 920, sz=True, col=True)
     penalty(5, "卡片正文段落不满足 9.2 磅、颜色 112B2D", bool(bad), _fmt(bad))
 
-    # 26 -3：主标题下方过渡副标题不满足 11 磅、颜色 6A7F7D
+    # 28 -3：主标题下方过渡副标题不满足 11 磅、颜色 6A7F7D
     bad = _diff_runs(run_pairs, lambda p, r: r[0] == 1100 and r[2] == "6A7F7D",
                      sz=True, col=True)
     penalty(3, "主标题下方过渡副标题不满足 11 磅、颜色 6A7F7D", bool(bad), _fmt(bad))
 
-    # 27 -3：卡片小标题不满足 12.5 磅、颜色 063D3B
+    # 29 -3：卡片小标题不满足 12.5 磅、加粗、颜色 063D3B
     bad = _diff_runs(run_pairs, lambda p, r: r[0] == 1250 and r[2] == "063D3B",
-                     sz=True, col=True)
-    penalty(3, "卡片小标题不满足 12.5 磅、颜色 063D3B", bool(bad), _fmt(bad))
+                     sz=True, col=True, bold=True)
+    penalty(3, "卡片小标题不满足 12.5 磅、加粗、颜色 063D3B", bool(bad), _fmt(bad))
 
-    # 28 -3：各页标题与正文的加粗状态被改动。按计分约定，全篇加粗差异只在本条计扣，
-    # 其余各条不再重复判定加粗
-    bad = _diff_runs(run_pairs, lambda p, r: True, bold=True)
+    # 30 -3：各页标题与正文的加粗状态被改动（按细则列举对象核查，排除封面徽章避免与 #21 双重扣分）
+    bad = _diff_runs(run_pairs, lambda p, r: not (p == 1 and r[0] == 820), bold=True)
     penalty(3, "各页标题与正文的加粗状态被改动", bool(bad), _fmt(bad))
 
-    # 29 -3：各页文字的对齐方式被改动。按计分约定只在本条计扣；补写与继承值一致的
-    # 对齐属性视为等价改写（缺省 algn 一律按继承值 l 处理），不计
-    bad = _diff_runs(run_pairs, lambda p, r: True, algn=True)
+    # 31 -3：各页文字的对齐方式被改动（排除封面徽章避免与 #21 双重扣分；缺省 algn 按继承值 l 处理）
+    bad = _diff_runs(run_pairs, lambda p, r: not (p == 1 and r[0] == 820), algn=True)
     penalty(3, "各页文字的对齐方式被改动", bool(bad), _fmt(bad))
 
-    # 30 -3：指标磁贴的大号数字/程度词不满足 25 磅及 0E7C7B/1F6E86/E5A63B/C96B3C 的
-    # 分列取值，其下指标名不满足 11 磅、注解不满足 8.2 磅（三行居中另按【对齐方式】条计）
+    # 32 -3：指标磁贴大号数字/程度词 25 磅加粗+分列色，指标名 11 磅加粗，注解 8.2 磅，三行居中对齐
     bad = _diff_runs(run_pairs, lambda p, r: p in _METRIC_PAGES and r[0] == 2500,
-                     sz=True, col=True)
-    bad += _diff_runs(run_pairs, lambda p, r: p in _METRIC_PAGES and r[0] in (1100, 820),
-                      sz=True)
-    penalty(3, "指标磁贴数字/指标名/注解不满足 25 磅分列取色与 11、8.2 磅", bool(bad), _fmt(bad))
-
-    # 31 -3：第16页对比行不满足 13 磅（行标题）/ 10.5 磅（方式名）/ 8.7 磅（说明），
-    # 底部结论句不满足 13 磅、颜色 0E7C7B
-    bad = _diff_runs(run_pairs, lambda p, r: p == 16 and r[0] in (1300, 1050, 870), sz=True)
-    bad += _diff_runs(run_pairs, lambda p, r: p == 16 and r[2] == "0E7C7B", col=True)
-    penalty(3, "第16页对比行不满足 13/10.5/8.7 磅或结论句不满足 13 磅 0E7C7B",
+                     sz=True, col=True, bold=True, algn=True)
+    bad += _diff_runs(run_pairs, lambda p, r: p in _METRIC_PAGES and r[0] == 1100 and r[1] == 1,
+                      sz=True, bold=True, algn=True)
+    bad += _diff_runs(run_pairs, lambda p, r: p in _METRIC_PAGES and r[0] == 820,
+                      sz=True, algn=True)
+    penalty(3, "指标磁贴数字/指标名/注解不满足 25 磅加粗分列取色、11 磅加粗、8.2 磅及三行居中",
             bool(bad), _fmt(bad))
 
-    # 32 -3：第36页对比行不满足 12.5 磅 / 10.5 磅 / 8.8 磅，底部结论句不满足 12.5 磅
-    bad = _diff_runs(run_pairs, lambda p, r: p == 36 and r[0] in (1250, 1050, 880), sz=True)
-    penalty(3, "第36页对比行不满足 12.5/10.5/8.8 磅", bool(bad), _fmt(bad))
+    # 33 -3：第16页对比行 13 磅加粗/10.5 磅加粗/8.7 磅，底部结论句 13 磅、加粗、颜色 0E7C7B、居中
+    bad = _diff_runs(run_pairs, lambda p, r: p == 16 and r[0] in (1300, 1050), sz=True, bold=True)
+    bad += _diff_runs(run_pairs, lambda p, r: p == 16 and r[0] == 870, sz=True)
+    bad += _diff_runs(run_pairs, lambda p, r: p == 16 and r[2] == "0E7C7B", col=True, algn=True)
+    penalty(3, "第16页对比行不满足 13/10.5 磅加粗与 8.7 磅，或结论句不满足 13 磅加粗 0E7C7B 居中",
+            bool(bad), _fmt(bad))
 
-    # 33 -3：流程步骤序号不满足 10 磅、步骤名称不满足 8.4 磅。按口径「框被拉宽」一项
-    # 已随文本框调整条删除，本条只判字号
-    bad = _diff_runs(run_pairs, lambda p, r: r[0] == 1000, sz=True)
+    # 34 -3：第36页对比行 12.5 磅加粗/10.5 磅加粗/8.8 磅，底部结论句 12.5 磅、加粗、居中
+    bad = _diff_runs(run_pairs, lambda p, r: p == 36 and r[0] in (1250, 1050), sz=True, bold=True)
+    bad += _diff_runs(run_pairs, lambda p, r: p == 36 and r[0] == 880, sz=True)
+    bad += _diff_runs(run_pairs, lambda p, r: p == 36 and r[0] == 1250 and r[3] == "ctr", algn=True)
+    penalty(3, "第36页对比行不满足 12.5/10.5 磅加粗与 8.8 磅，或结论句不满足 12.5 磅加粗居中",
+            bool(bad), _fmt(bad))
+
+    # 35 -3：流程步骤序号 10 磅加粗、步骤名称 8.4 磅（第33、34、37页步骤标签框仅 0.49–0.56 英寸宽，
+    # 字号被下调或框被拉宽均计）
+    bad = _diff_runs(run_pairs, lambda p, r: r[0] == 1000, sz=True, bold=True)
     bad += _diff_runs(run_pairs, lambda p, r: p in _STEP_PAGES and r[0] == 840, sz=True)
-    penalty(3, "流程步骤序号不满足 10 磅、步骤名称不满足 8.4 磅", bool(bad), _fmt(bad))
+    if _JUDGE_TEXTBOX_GEOMETRY:
+        for page, name, _exp, got in cls({840}, pages=_NARROW_STEP_PAGES):
+            box = got["b"] if got else None
+            if box and box[2] is not None and box[2] > _NARROW_STEP_MAX_W + _POS_TOL:
+                bad.append("p%d/%s 步骤标签框被拉宽至 %.2f 英寸（上限 0.56）" % (page, name, box[2]))
+    penalty(3, "流程步骤序号不满足 10 磅加粗、步骤名称不满足 8.4 磅或第33/34/37页步骤框被拉宽",
+            bool(bad), _fmt(bad))
 
-    # 34 -1：第18页横幅句不满足 16 磅、颜色 FFFFFF，其下横幅底色不满足 000000 透明度 65000
-    bad = _diff_runs(run_pairs, lambda p, r: p == 18 and r[0] == 1600, sz=True, col=True)
+    # 36 -1：第18页横幅句 16 磅、加粗、颜色 FFFFFF、居中，其下横幅底色 000000 透明度 65000
+    bad = _diff_runs(run_pairs, lambda p, r: p == 18 and r[0] == 1600,
+                     sz=True, col=True, bold=True, algn=True)
     banner = slide_of.get(18)
     if banner is not None and not any(sig.split(":")[1] == "000000/65000"
                                       for sig in banner["f"] if len(sig.split(":")) >= 2):
         bad.append("p18 横幅底色 000000/65000 缺失或被改写")
-    penalty(1, "第18页横幅句不满足 16 磅 FFFFFF 或横幅底色不满足 000000/65000",
+    penalty(1, "第18页横幅句不满足 16 磅加粗 FFFFFF 居中，或横幅底色不满足 000000/65000",
             bool(bad), _fmt(bad))
 
-    # 35 -1：第5页「政策可行 → 场景可用 → 运营可持续」一行不满足 20 磅、颜色 063D3B
-    bad = _diff_runs(run_pairs, lambda p, r: p == 5 and r[0] == 2000, sz=True, col=True)
-    penalty(1, "第5页强调句不满足 20 磅、颜色 063D3B", bool(bad), _fmt(bad))
+    # 37 -1：第5页「政策可行 → 场景可用 → 运营可持续」一行 20 磅、加粗、颜色 063D3B、居中
+    bad = _diff_runs(run_pairs, lambda p, r: p == 5 and r[0] == 2000,
+                     sz=True, col=True, bold=True, algn=True)
+    penalty(1, "第5页强调句不满足 20 磅、加粗、颜色 063D3B、居中", bool(bad), _fmt(bad))
 
-    # 36 -1：第24页「放大路径」标题不满足 15 磅、其说明不满足 12 磅
-    bad = _diff_runs(run_pairs, lambda p, r: p == 24 and r[0] in (1500, 1200), sz=True)
-    penalty(1, "第24页「放大路径」标题不满足 15 磅、说明不满足 12 磅", bool(bad), _fmt(bad))
+    # 38 -1：第24页「放大路径」标题 15 磅加粗、其说明 12 磅
+    bad = _diff_runs(run_pairs, lambda p, r: p == 24 and r[0] == 1500, sz=True, bold=True)
+    bad += _diff_runs(run_pairs, lambda p, r: p == 24 and r[0] == 1200, sz=True)
+    penalty(1, "第24页「放大路径」标题不满足 15 磅加粗、说明不满足 12 磅", bool(bad), _fmt(bad))
 
-    # 37 -3：底部页脚导航不满足 7.8 磅，深色页不满足 DDF3EC、浅色页不满足 6A7F7D
-    # （文本框几何按口径不再判定）
+    # 39 -3：底部页脚导航 7.8 磅，深色页 DDF3EC、浅色页 6A7F7D，文本框位于 0.55/7.14/12.15/0.22 英寸
     bad = _diff_runs(run_pairs, lambda p, r: r[0] == 780, sz=True, col=True)
     bad += geo_bad_list(cls({780}), _BOX_FOOTER)
-    penalty(3, "底部页脚导航不满足 7.8 磅或深/浅页色值 DDF3EC/6A7F7D", bool(bad), _fmt(bad))
+    penalty(3, "底部页脚导航不满足 7.8 磅、深/浅页色值 DDF3EC/6A7F7D 或文本框位置尺寸",
+            bool(bad), _fmt(bad))
 
-    # 38 -1：页面底色不满足 FFF9EE、顶部色条不满足 0E7C7B 且高 0.22 英寸，卡片与底板
-    # 填充不满足 FFFFFF/F8FFFC/F4FBFF/FFF7E8/E8F6F2 的分区取值，或圆角矩形被改为直角。
-    # 逐页比较「几何形状类型 + 色值」的多重集合；遮罩与第18页横幅底色分别由第20、34条判定
+    # 40 -1：页面底色 FFF9EE、顶部色条 0E7C7B 且高 0.22 英寸，卡片与底板填充及圆角矩形。
+    # 遮罩(#22)、第18页横幅底色(#36)与第1页封面圆角徽章底色(#21)已由专项条判定，此处排除避免双重扣分
     def plain_fills(page, sig_list):
         out = []
         for sig in sig_list:
@@ -811,6 +862,8 @@ def _evaluate_impl(file_path, result):
                 continue
             color = parts[1]
             if "/" in color and (page in mask_pages or (page == 18 and color == "000000/65000")):
+                continue
+            if page == 1 and parts[0] == "roundRect" and color == "E5A63B":
                 continue
             out.append(parts[0] + ":" + color)
         return sorted(out)
@@ -830,8 +883,17 @@ def _evaluate_impl(file_path, result):
                     bad.append("p%d 顶部色条高 %.2f 英寸" % (page, height))
     penalty(1, "页面底色、顶部色条、卡片底板填充或圆角矩形被改动", bool(bad), _fmt(bad))
 
-    # 39 -5：7 张配图的图像数据未保持逐字节一致（以 ppt/media 下各文件的 md5 比对，
-    # 被替换、重新编码、调色、加滤镜、去背或改为占位灰底都会改变 md5）
+    # 41 -1：不含文字的纯装饰形状（色块、分隔线、圆角底板、遮罩层）被写入空文本框或空段落
+    decor_empty = []
+    for page, exp_slide, got_slide in page_pairs:
+        exp_text_names = set(exp_slide["t"].keys())
+        for name in got_slide.get("empty_tx", []):
+            if name not in exp_text_names and (page, name) not in _BASELINE_EMPTY_TX:
+                decor_empty.append("p%d/%s" % (page, name))
+    penalty(1, "不含文字的纯装饰形状被写入空文本框或空段落，产生多余可编辑对象",
+            bool(decor_empty), _fmt(decor_empty))
+
+    # 42 -5：7 张配图的图像数据未保持逐字节一致
     hit = deck["md5"] != baseline["md5"]
     detail = ""
     if hit:
@@ -840,8 +902,7 @@ def _evaluate_impl(file_path, result):
             len(set(baseline["md5"]) ^ set(deck["md5"])))
     penalty(5, "7 张配图的图像数据未保持逐字节一致", hit, detail)
 
-    # 40 -3：配图的裁剪范围、摆放与叠放层次被改动（第33页配图应位于 0.7/1.45/5.6/4.9；
-    # 封面与结束页配图应满版 13.333×7.5 并置于遮罩之下）
+    # 43 -3：配图的裁剪范围、摆放与叠放层次被改动
     bad = []
     for page, exp_slide, got_slide in page_pairs:
         exp_pics, got_pics = exp_slide["p"], got_slide["p"]
@@ -863,8 +924,7 @@ def _evaluate_impl(file_path, result):
             bad.append("p%d 配图未位于 %s 英寸" % (page, want))
     penalty(3, "配图的裁剪范围、摆放与叠放层次被改动", bool(bad), _fmt(bad))
 
-    # 41 -3：删除或改写页面上的说明性文字内容（非翻译需要的增删、改写、缩写、合并句子）。
-    # 可机械判定的是「文字被删空」与「段落数减少（合并句子）」，以及整块文本框丢失
+    # 44 -3：删除或改写页面上的说明性文字内容
     bad = ["p%d/%s 文本框缺失" % t for t in missing]
     for page, name, exp, got in shape_pairs:
         if exp["np"] and not got["np"]:
@@ -873,8 +933,7 @@ def _evaluate_impl(file_path, result):
             bad.append("p%d/%s 段落 %d→%d（疑似合并句子）" % (page, name, exp["np"], got["np"]))
     penalty(3, "删除或改写页面上的说明性文字内容", bool(bad), _fmt(bad))
 
-    # 42 -1：编号类文字被改写或丢失——目录 PART 序号、章节页两位数序号、流程步骤序号、
-    # 页脚页码。按数值比较，"01"→"1" 这类零填充写法差异不计
+    # 45 -1：编号类文字被改写或丢失
     bad = []
     for group in (cls({4800}), cls({1150}, pages={2}), cls({1000}), cls({780})):
         for page, name, exp, got in group:
@@ -885,9 +944,7 @@ def _evaluate_impl(file_path, result):
                                                    sorted(want - have)))
     penalty(1, "编号类文字被改写或丢失", bool(bad), _fmt(bad))
 
-    # 43 -1：改动署名「青岚县农业低空应用课题组」、机构名、地名等信息中的实体名称取值。
-    # 判据：原文出现县名的各处文字都须存在且已英译，且这些文字之间仍共享同一专有名词
-    # （通用词如 county/agricultural/plan 等不参与比较）
+    # 46 -1：改动署名「青岚县农业低空应用课题组」、机构名、地名等信息中的实体名称取值
     bad, token_sets = [], []
     for key in sorted(baseline["s"], key=int):
         page = int(key)
@@ -906,11 +963,27 @@ def _evaluate_impl(file_path, result):
         bad.append("含地名/署名的 %d 处文字之间已无共同专有名词" % len(token_sets))
     penalty(1, "署名、机构名、地名等实体名称取值被改动", bool(bad), _fmt(bad))
 
-    # 44 -5：英文使行距被压缩——全篇文本体不得被写入行距压缩比例 lnSpcReduction，
-    # 34/12.5/10.5/9.2/8.2/7.8 磅等各类文字的行间距须保持原值
-    total_lnsp = sum(slide["lnsp"] for slide in deck["slides"])
-    penalty(5, "英文使行距被压缩（写入 lnSpcReduction）", total_lnsp > 0,
-            "%d 处文本体写入 lnSpcReduction" % total_lnsp)
+    # 47 -3：为容纳英文而调整文本框的位置、尺寸、内边距（左右 0.1 英寸 / 上下 0.05 英寸）或垂直锚点
+    tbox_bad = []
+    for page, name, exp, got in shape_pairs:
+        if exp.get("b") and _geo_bad(got["b"], exp["b"]):
+            tbox_bad.append("p%d/%s 位置尺寸 %s→%s" % (page, name, exp["b"], got["b"]))
+        if page in _NARROW_STEP_PAGES and any(r[0] == 840 for r in exp["r"]):
+            box = got["b"]
+            if box and box[2] is not None and box[2] > _NARROW_STEP_MAX_W + _POS_TOL:
+                tbox_bad.append("p%d/%s 窄步骤框宽 %.2f 英寸" % (page, name, box[2]))
+        ins = got.get("ins")
+        if ins:
+            for lbl, val, want in (("左", ins[0], 0.1), ("右", ins[1], 0.1),
+                                   ("上", ins[2], 0.05), ("下", ins[3], 0.05)):
+                if val is not None and abs(val - want) > _POS_TOL:
+                    tbox_bad.append("p%d/%s %s内边距 %.3f≠%.2f 英寸" % (page, name, lbl, val, want))
+        anc = got.get("anchor")
+        # 原稿 550 个文本形状垂直锚点全部显式为 "ctr"，缺省或改为其他值（如 t/b）均属改动
+        if anc != "ctr":
+            tbox_bad.append("p%d/%s 垂直锚点被改为 %s" % (page, name, anc or "默认(t)"))
+    penalty(3, "为容纳英文而调整文本框的位置、尺寸、内边距（左右 0.1 / 上下 0.05 英寸）或垂直锚点",
+            bool(tbox_bad), _fmt(tbox_bad))
 
     return _finalize(result, results)
 

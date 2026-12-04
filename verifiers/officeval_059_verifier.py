@@ -40,7 +40,7 @@ _MAX_DELTAS_ORDER = [
     5,   # 03 双击即开：ProgID／ShapeID／ObjectID／r:id 与关系表、内容类型齐备
     3,   # 04 图标方式显示 + 标准矢量图标 + 中文文件名标注
     3,   # 05 插入位置落在“项目介绍材料”行右侧“申报内容”单元格
-    3,   # 06 对象尺寸 72-115pt × 66-85pt 且等比不变形
+    3,   # 06 对象尺寸 70-115pt × 56-85pt 且等比不变形
     3,   # 07 单元格内排版：居中／9 磅非加粗／≥3 空段落／行高不塌陷
     3,   # 08 末行不跨页断裂、不增空白页
     -3,  # 09 以链接对象或域链接方式插入
@@ -369,25 +369,192 @@ def _image_ratio(blob, ext):
     return None
 
 
-def _zip_payload(blob):
-    """从字节流中切出 pptx（zip）载荷：
-    - word/embeddings/*.pptx 这种原生部件本身就是 zip，直接返回；
-    - oleObject*.bin 是 OLE 复合文档（D0CF11E0…），其 Ole10Native 流承载原始文件
-      字节，从第一个能解析成演示文稿包的 PK\\x03\\x04 处切出即为 pptx。"""
-    if not blob:
+class _CFBStreams:
+    """最小 OLE 复合文档读取器：按目录项和扇区链还原逻辑流。
+
+    不依赖 olefile；用于把 oleObject*.bin 里的 Ole10Native 流读成连续字节，
+    避免直接扫描物理扇区时因扇区乱序/碎片而误判，也避免把 ZIP 前的任意
+    4 字节误当成文件长度。"""
+
+    SIG = b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1'
+
+    def __init__(self, blob):
+        if not blob or blob[:8] != self.SIG:
+            raise ValueError('not a CFB file')
+        self.b = blob
+        self.ss = 1 << struct.unpack_from('<H', blob, 30)[0]
+        self.mss = 1 << struct.unpack_from('<H', blob, 32)[0]
+        self.dir_start = struct.unpack_from('<I', blob, 48)[0]
+        self.cutoff = struct.unpack_from('<I', blob, 56)[0]
+        self.mfat_start = struct.unpack_from('<I', blob, 60)[0]
+        self.difat_start = struct.unpack_from('<I', blob, 68)[0]
+        self._fat = self._read_fat()
+        self._dirs = self._read_dirs()
+        self._minifat = self._read_minifat()
+        self._ministream = self._read_root_stream()
+
+    def _sector(self, sid):
+        off = (sid + 1) * self.ss
+        return self.b[off:off + self.ss]
+
+    def _chain(self, start, table):
+        out, sid, guard = [], start, 0
+        while sid not in (0xFFFFFFFE, 0xFFFFFFFF) and sid < len(table):
+            out.append(sid)
+            sid = table[sid]
+            guard += 1
+            if guard > len(table) + 8:
+                break
+        return out
+
+    def _read_fat(self):
+        fat = []
+        n = struct.unpack_from('<I', self.b, 44)[0]
+        sids = [struct.unpack_from('<I', self.b, 76 + 4 * i)[0] for i in range(min(n, 109))]
+        sid, guard = self.difat_start, 0
+        while sid < 0xFFFFFFFA and guard < 65536:
+            d = self._sector(sid)
+            cnt = len(d) // 4 - 1
+            sids += [struct.unpack_from('<I', d, 4 * i)[0] for i in range(cnt)]
+            sid = struct.unpack_from('<I', d, len(d) - 4)[0]
+            guard += 1
+        for fsid in sids[:n]:
+            if fsid >= 0xFFFFFFFA:
+                continue
+            d = self._sector(fsid)
+            fat += list(struct.unpack_from('<%dI' % (len(d) // 4), d, 0))
+        self.fat_sids = sids[:n]
+        return fat
+
+    def _read_dirs(self):
+        data = b''.join(self._sector(s) for s in self._chain(
+            self.dir_start, self._fat))
+        out = []
+        for i in range(0, len(data) - 127, 128):
+            e = data[i:i + 128]
+            nlen = struct.unpack_from('<H', e, 64)[0]
+            name = e[:max(0, nlen - 2)].decode('utf-16-le', 'ignore')
+            out.append({
+                'name': name,
+                'type': e[66],
+                'start': struct.unpack_from('<I', e, 116)[0],
+                'size': struct.unpack_from('<I', e, 120)[0],
+            })
+        return out
+
+    def _read_minifat(self):
+        if not self._dirs:
+            return []
+        data = b''.join(self._sector(s) for s in self._chain(
+            self.mfat_start, self._fat))
+        return list(struct.unpack_from('<%dI' % (len(data) // 4), data, 0))
+
+    def _read_root_stream(self):
+        for d in self._dirs:
+            if d['type'] == 5:
+                return b''.join(self._sector(s) for s in self._chain(
+                    d['start'], self._fat))[:d['size']]
+        return b''
+
+    def read(self, name):
+        # MS-CFB：流名比较忽略大小写（按大写形式比较）
+        want = name.upper()
+        for d in self._dirs:
+            if d['type'] == 2 and d['name'].upper() == want:
+                if d['size'] < self.cutoff:
+                    parts = []
+                    for sid in self._chain(d['start'], self._minifat):
+                        off = sid * self.mss
+                        parts.append(self._ministream[off:off + self.mss])
+                    return b''.join(parts)[:d['size']]
+                return b''.join(self._sector(s) for s in self._chain(
+                    d['start'], self._fat))[:d['size']]
         return None
-    starts = [0] + [m.start() for m in re.finditer(rb'PK\x03\x04', blob)]
-    for start in starts:
-        chunk = blob[start:]
-        if chunk[:4] != b'PK\x03\x04':
-            continue
+
+
+def _zip_end(data, start):
+    """返回从 start 处 PK 开始的 zip 归档的真实结束位置（EOCD + 注释）。
+
+    用于按 ZIP 结构确定附件范围，避免把 PK 前 4 字节（在 Package/
+    PowerPoint.Show.12 等封装下并非文件长度）当成附件长度。"""
+    pos = data.rfind(b'PK\x05\x06', start)
+    if pos < 0 or pos + 22 > len(data):
+        return None
+    clen = struct.unpack_from('<H', data, pos + 20)[0]
+    end = pos + 22 + clen
+    return end if end <= len(data) else None
+
+
+def _extract_from_stream(data):
+    """从承载附件逻辑流中取出 PPTX，返回 (chunk, declared)。
+
+    附件范围优先由 ZIP 结构（EOCD）确定；流内 PK 前 4 字节仅在“不小于归档
+    长度且不超过流剩余长度”时作为声明长度（用于识别在文件后追加数据）。
+    PowerPoint.Show.12 等封装的该位置不一定是长度，此时忽略该字段。"""
+    pk = data.find(b'PK\x03\x04')
+    if pk < 0:
+        return None
+    end = _zip_end(data, pk)
+    zip_len = (end - pk) if end else None
+    declared = None
+    if pk >= 4:
+        cand = struct.unpack_from('<I', data, pk - 4)[0]
+        if zip_len is not None:
+            if zip_len <= cand <= len(data) - pk:
+                declared = cand
+        elif 0 < cand <= len(data) - pk:
+            declared = cand
+    if declared:
+        return data[pk:pk + declared], declared
+    chunk = data[pk:end] if end else data[pk:]
+    return chunk, len(chunk)
+
+
+def _zip_payload(blob):
+    """从交付件中取出 pptx 载荷，返回 (chunk, declared_size)。
+
+    - 原生 .pptx 部件：本身就是 zip，declared_size 为 None；
+    - OLE 复合文档：按目录/扇区链读出逻辑流，避免物理扇区乱序导致误判；
+      Ole10Native 与 Package 流按同一长度规则取附件；DataPres 只按 ZIP
+      结构取范围。
+    """
+    if not blob:
+        return None, None
+    sources = []      # (data, declared)
+    if blob[:8] == _CFBStreams.SIG:
         try:
-            with zipfile.ZipFile(io.BytesIO(chunk)) as zf:
-                if 'ppt/presentation.xml' in zf.namelist():
-                    return chunk
+            cfb = _CFBStreams(blob)
         except Exception:
-            continue
-    return None
+            cfb = None
+        if cfb is not None:
+            for st in ('\x01Ole10Native', 'Package'):
+                data = cfb.read(st)
+                if data:
+                    got = _extract_from_stream(data)
+                    if got:
+                        sources.append(got)
+            for st in ('\x02DataPres',):
+                data = cfb.read(st)
+                if data:
+                    pk = data.find(b'PK\x03\x04')
+                    if pk >= 0:
+                        end = _zip_end(data, pk)
+                        chunk = data[pk:end] if end else data[pk:]
+                        sources.append((chunk, len(chunk)))
+    sources.append((blob, None))
+    for data, declared in sources:
+        for m in re.finditer(rb'PK\x03\x04', data):
+            chunk = data[m.start():]
+            try:
+                with zipfile.ZipFile(io.BytesIO(chunk)) as zf:
+                    if 'ppt/presentation.xml' not in zf.namelist():
+                        continue
+            except Exception:
+                continue
+            if declared is not None:
+                declared = len(chunk)
+            return chunk, declared
+    return None, None
 
 def _pptx_info(blob):
     """解析 pptx 载荷，返回 (能否正常打开, 幻灯片张数, 首页文字)。"""
@@ -408,16 +575,20 @@ def _pptx_info(blob):
         return (False, 0, '')
 
 
-def _payload_is_expected_bytes(blob):
+def _payload_is_expected_bytes(blob, declared=None):
     """载荷字节是否与“青梧谷灵MR共创计划.pptx”（12,182,755 字节）逐字节一致。
-    OLE Package 流会在文件字节之后带少量流内填充，故允许按期望长度截取后比对。"""
+
+    declared 为 OLE Ole10Native 声明的原始文件长度：
+    - 原生 .pptx 部件（declared=None）要求长度恰好等于 12,182,755；
+    - OLE 包装时，流尾可能带少量对齐填充，要求声明长度等于 12,182,755，
+      且前 12,182,755 字节的 md5 与发布文件一致（追加数据会改变声明长度）。"""
     if not blob:
         return False
-    if hashlib.md5(blob).hexdigest() == PPTX_MD5:
-        return True
-    if len(blob) >= PPTX_SIZE and hashlib.md5(blob[:PPTX_SIZE]).hexdigest() == PPTX_MD5:
-        return True
-    return False
+    if declared is not None:
+        return (declared == PPTX_SIZE
+                and hashlib.md5(blob[:PPTX_SIZE]).hexdigest() == PPTX_MD5)
+    return (len(blob) == PPTX_SIZE
+            and hashlib.md5(blob).hexdigest() == PPTX_MD5)
 
 
 def _collect_objects(root):
@@ -762,7 +933,7 @@ def _evaluate_impl(delivery, result):
 
     embed_part = pkg.part_of(obj['ole_rid']) if obj else None
     embed_blob = pkg.blob(embed_part) if embed_part else None
-    payload = _zip_payload(embed_blob)
+    payload, payload_declared = _zip_payload(embed_blob)
     pptx_ok, slide_count, slide1_text = _pptx_info(payload)
     image_part = pkg.part_of(obj['image_rid']) if obj else None
     image_ext = image_part.rsplit('.', 1)[-1].lower() if image_part and '.' in image_part else ''
@@ -797,7 +968,7 @@ def _evaluate_impl(delivery, result):
     results.append(("+5：" if embed_ok else "+0：")
                    + "“项目介绍材料”单元格内为真嵌入对象（Type=Embed），PPT 字节写入 word/embeddings/")
 
-    # +5：嵌入对象的载荷是一个完整可用的 .pptx 演示文稿（约 12.28MB／12,182,755 字节，
+    # +5：嵌入对象的载荷是一个完整可用的 .pptx 演示文稿（约 12.18MB／12,182,755 字节，
     #      18 张幻灯片，首页含“青梧谷灵 / MR共创计划 / 以滨星手作、互动叙事与数字展演，
     #      重构区域文化体验”），提取后可直接打开且页数内容齐全，不是空壳文件、缩水重建版
     #      或仅含目录页的替代品
@@ -879,23 +1050,23 @@ def _evaluate_impl(delivery, result):
     results.append(("+3：" if position_ok else "+0：")
                    + "对象落在申报表最后一行“项目介绍材料”右侧“申报内容”单元格内，正文其它位置与页眉页脚均无对象")
 
-    # +3：对象尺寸与单元格匹配：宽 2.5-4cm、高 2-3cm（约 72-115pt×66-85pt），等比不拉伸变形，
+    # +3：对象尺寸与单元格匹配：宽 2.5-4cm、高 2-3cm（约 70-115pt×56-85pt），等比不拉伸变形，
     #      完整显示在 12.2cm 宽的申报内容列内，不越出单元格、不压住 C9D6DF 色框线
     # 严格对齐细则，仅踩细则明确写出的点：
-    #   ① v:shape 的 width 落在 72-115pt
-    #   ② v:shape 的 height 落在 66-85pt
+    #   ① v:shape 的 width 落在 70-115pt
+    #   ② v:shape 的 height 落在 56-85pt
     #   ③ 等比不拉伸：shape 宽高比与预览图自身宽高比一致（容差 5%）
     #   ④ 不越出单元格、不压住框线：宽度 ≤ 申报内容列净宽（6917 twips 去掉左右各 120
     #        twips 内边距 ≈ 333.85pt），①满足即必然成立，这里一并核算
     shape_w, shape_h = _shape_size_pt(obj['style']) if obj else (None, None)
     image_ratio = _image_ratio(image_blob, image_ext) if image_blob else None
     column_pt = (FORM_GRID[1] - 2 * CELL_MARGIN) / 20.0
-    size_ok = bool(shape_w and shape_h and 72 <= shape_w <= 115 and 66 <= shape_h <= 85
+    size_ok = bool(shape_w and shape_h and 70 <= shape_w <= 115 and 56 <= shape_h <= 85
                    and shape_w <= column_pt)
     if size_ok and image_ratio:
         size_ok = abs(shape_w / shape_h - image_ratio) <= max(0.05 * image_ratio, 0.03)
     results.append(("+3：" if size_ok else "+0：")
-                   + "对象尺寸 72-115pt × 66-85pt、等比不变形且完整落在 12.2cm 宽的申报内容列内")
+                   + "对象尺寸 70-115pt × 56-85pt、等比不变形且完整落在 12.2cm 宽的申报内容列内")
 
     # +3：对象在单元格内的排版与全表协调：水平居中，承载段落沿用申报内容列的
     #      Noto Serif CJK SC 9 磅非加粗字符格式，该单元格保留 3 个及以上空段落形成的留白，
@@ -983,13 +1154,14 @@ def _evaluate_impl(delivery, result):
     #      文档引用与实际交付的 PPT 对不上
     # 严格对齐细则，命中任一情形即扣：
     #   ① 一同交付的 .pptx 文件名不是“青梧谷灵MR共创计划.pptx”，或其字节 md5 不一致
-    #   ② 嵌入载荷的字节与 12,182,755 字节的原始 pptx 不一致
+    #   ② 嵌入载荷的字节与 12,182,755 字节的原始 pptx 不一致（OLE 声明长度也须为
+    #      12,182,755；在 pptx 后追加数据会让声明长度变大，同样按改动处理）
     #   ③ 图标标注里写的是别的 .pptx 文件名
     pptx_changed = False
     for name, blob in delivery['sibling_pptx']:
         if _norm(name) != PPTX_NAME or hashlib.md5(blob).hexdigest() != PPTX_MD5:
             pptx_changed = True
-    if payload is not None and not _payload_is_expected_bytes(payload):
+    if payload is not None and not _payload_is_expected_bytes(payload, payload_declared):
         pptx_changed = True
     if caption and PPTX_NAME not in caption and re.search(r'\.pptx', caption, re.I):
         pptx_changed = True

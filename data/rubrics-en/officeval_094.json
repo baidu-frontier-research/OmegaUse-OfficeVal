@@ -3,16 +3,43 @@
   "instruction": "Create two multi-category nested combined pie charts, one for each of the two sets of score data in the spreadsheet, with an effect similar to the image, using the two categories of inquiry performance and proficiency level.",
   "rubrics": {
     "dim1": [
-      "The deliverable is in .xlsx or .xlsm format and can be opened normally."
+      "Deliver 1 Excel workbook (.xlsx; .xlsm accepted) that opens normally without corruption/repair prompts. Charts must be selectable Excel chart objects with editable data sources/formatting, not pasted static bitmaps. If the file cannot open, requires repair, charts are blank/unrenderable or images, the data table is misaligned, widespread text/numbers overlap/disappear, or sectors/labels become completely indistinguishable, the total completion score is immediately 0."
     ],
     "dim2": [
-      "+1: In the workbook, generate one multi-category nested combined pie chart from each of the two sets of score data for “Grade 7 Class 1” and “Grade 7 Class 13,” for a total of 2 charts, and ensure that the two chart titles clearly distinguish “Grade 7 Class 1” from “Grade 7 Class 13.” The data sources for both charts are the score data in A1:Q7 of the corresponding worksheets, covering all non-empty proficiency-level data from “Map Fundamentals” through “Settlement Patterns,” without omitting any major score columns.",
-      "+5: The classification statistics in both charts are correct. If the four score categories “Outstanding Performance,” “Consistently Achieved,” “Basically Achieved,” and “Continuous Improvement” are used as the pie-chart statistical items, then “Map Fundamentals,” “Latitude/Longitude Positioning,” “Terrain Interpretation,” “Climate Elements,” “Regional Differences,” and “Settlement Patterns” serve as the ring levels for the different categories; if the six score categories “Map Fundamentals,” “Latitude/Longitude Positioning,” “Terrain Interpretation,” “Climate Elements,” “Regional Differences,” and “Settlement Patterns” are used as the pie-chart statistical items, then the four score categories “Outstanding Performance,” “Consistently Achieved,” “Basically Achieved,” and “Continuous Improvement” serve as the ring levels for the different categories;",
-      "+1: Each chart has data labels on its slices, displaying at least either values or percentages; the labels do not overlap extensively or obscure the main slices.",
-      "+1: Both charts include legends. The legend text includes or corresponds to the 6 score categories in B1：Q1, including “Map Fundamentals,” “Latitude/Longitude Positioning,” “Terrain Interpretation,” “Climate Elements,” “Regional Differences,” and “Settlement Patterns,” or includes or corresponds to the four proficiency levels in A4:A7, including “Outstanding Performance,” “Consistently Achieved,” “Basically Achieved,” and “Continuous Improvement.”",
-      "+1: The same score category uses a consistent or nearly consistent color scheme in both charts, making it easy to compare the data for the two classes; the charts use at least four colors.",
-      "+1: Chart titles appear above the charts, with the titles “Grade 7 Class 1 Inquiry Scores Multi-Category Nested Pie Chart” and “Grade 7 Class 13 Inquiry Scores Multi-Category Nested Pie Chart,” respectively.",
-      "-1: Errors such as #REF!, #VALUE!, #N/A, or #DIV/0! appear in the workbook and affect the chart data or chart display."
+      "+3: Worksheets \"七1班\" and \"七13班\" each embed 1 chart, 2 total, with separate class datasets rather than mixing both classes or producing only 1 chart.",
+      "+1: Both charts have titles identifying their classes, such as \"七1班 探究成绩多类别嵌套饼图\" and \"七13班 探究成绩多类别嵌套饼图\".",
+      "+5: Each chart has a two-layer concentric pie/doughnut-family structure, with 2 data series concentrically superimposed within one chart, not two separate side-by-side pies or a single-layer pie.",
+      "+3: Hole diameter is 0 or near 0: the inner layer is a solid pie and outer layer an annular band, producing a combined-pie appearance rather than a double ring with a large central hole.",
+      "+5: Inner sectors are, in order, the six inquiry-performance categories \"地图基础\", \"经纬定位\", \"地形判读\", \"气候要素\", \"区域差异\", \"聚落形态\", or the four competency categories \"卓越表现\", \"稳定达成\", \"基本达成\", \"持续提升\".",
+      "+5: Outer sectors represent competency/inquiry-performance subdivisions, using 24 detail items, arranged continuously in category order. Each inner sector faces its own outer subsectors, with aligned inner/outer angles.",
+      "+3: The chart has only inquiry-performance and competency levels, without third or further rings.",
+      "+3: Each inner value equals the sum of its details. With inquiry performance inside: 七1班 153/153/106/99/157/150, 七13班 156/148/102/104/150/153. With competency inside: 七1班 463/175/114/66, 七13班 493/163/101/56. Class totals are 818 and 813 respectively, and outer sectors within each category sum to its inner value.",
+      "+3: Chart sources reference workbook cell ranges, not hardcoded chart literals, so source changes update charts.",
+      "+3: New chart-summary ranges occupy blank areas without overwriting any cell in A1:Q7.",
+      "+3: Summary values are calculated with formulas such as SUM, not typed constants, so changing counts in A1:Q7 updates both summaries/charts.",
+      "+1: Added summary ranges have readable row/column headers giving category and competency/grade names.",
+      "+3: Each inner sector and its outer subsectors use the same color family/theme color, making membership visually clear.",
+      "+3: Both inner and outer sectors display count/percentage data labels, with label counts matching sector counts.",
+      "+1: Outlines such as thin white lines separate adjacent sectors so they do not visually merge.",
+      "+1: Charts have legends using inquiry-performance or competency category names.",
+      "+3: Chart dimensions are at least approximately 15 cm × 10 cm, spanning about 12 columns/20 rows, with no overlapping/truncated sector labels.",
+      "+1: Each chart is on its own data worksheet and covers neither A1:Q7 nor the new summary range.",
+      "-1: Formatting is reset in any cell of the six row-1 merged ranges B1:D1, E1:G1, H1:I1, J1:K1, L1:N1, O1:Q1 on either sheet, including covered C1, D1, F1, G1, I1, K1, M1, N1, P1, Q1. Required: solid #174A55 fill, bold 黑体 11 pt white #FFFFFF, horizontal/vertical centering, medium outer vertical borders, thin internal vertical borders, and thin top/bottom borders. Covered cells becoming nonbold 等线 12 pt without fill, broken fill exposed on unmerging, or L1's right border becoming medium all count.",
+      "-1: Font, fill, borders, or centering changes in row 2's 16 cells \"识图/判读/表达/观察/分析/归纳/定位/解释/识别/比较/计算/推理/应用/观察/判断/表达\".",
+      "-1: Font, fill, or borders change in column A's 7 label cells \"探究表现\", \"能力层级\", \"参与人数\", \"卓越表现\", \"稳定达成\", \"基本达成\", \"持续提升\".",
+      "-3: Row heights 1/2 are not 15 or rows 3–7 not 25; flattening all to one value counts.",
+      "-1: Custom heights are set row by row across many blank rows outside the data, such as rows 8–120.",
+      "-1: Column A width is not 24.17 or B–Q widths not 8.",
+      "-1: New custom widths such as 24/10/3 are applied to blank columns such as S–AB, altering their appearance outside the table.",
+      "-3: Any text/value in A1:Q7 is added, deleted, or rewritten: all 6 category names, 16 competency names, and 80 integers for participation and four grades must retain original values/types.",
+      "-3: Any of the six merged ranges B1:D1, E1:G1, H1:I1, J1:K1, L1:N1, O1:Q1 is unmerged or changed.",
+      "-3: Either \"七1班\" or \"七13班\" is deleted, or their names/order change.",
+      "-3: Existing other charts, images, comments, or objects are deleted/damaged.",
+      "-1: The worksheet setting changes from hidden gridlines to visible gridlines.",
+      "-1: A text title duplicating the chart title and its merged region is added in cells, such as \"七1班 探究成绩多类别嵌套饼图\" in S1:AB1.",
+      "-1: New intermediate calculation areas exceed 30 rows, such as detail lists covering 60 or more rows, creating excessive redundant content.",
+      "-1: Charts cover A1:Q7 or new summary ranges, obscuring cell content.",
+      "-1: Worksheets, hidden rows/columns, or defined names unrelated to charting are added."
     ]
   }
 }

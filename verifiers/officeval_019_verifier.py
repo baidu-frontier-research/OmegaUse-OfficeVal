@@ -22,11 +22,23 @@ import os
 import re
 import sys
 import json
+import math
+import shutil
+import tempfile
+import subprocess
 import traceback
 
 from docx import Document
 from docx.oxml.ns import qn
 from lxml import etree
+
+try:
+    _VERIFIER_DIR = os.path.dirname(os.path.abspath(__file__))
+    if _VERIFIER_DIR not in sys.path:
+        sys.path.insert(0, _VERIFIER_DIR)
+    import pymupdf_compat as _fitz
+except ImportError:
+    _fitz = None
 
 
 SCRIPT_ID = "019"
@@ -813,6 +825,336 @@ def _text_area_cm(geom):
     return geom["w"] - (geom.get("left") or 0.0) - (geom.get("right") or 0.0)
 
 
+def _render_pdf_bottom_blanks(file_path, geom, has_cover):
+    """若环境可用 LibreOffice/Word COM + pymupdf_compat，渲染 PDF 并实测正文非末页页底连续空白高度（cm）。
+    返回 (available: bool, hits: list[(page_no, blank_cm, reason)])。"""
+    if _fitz is None:
+        return False, []
+    soffice = shutil.which("soffice") or shutil.which("libreoffice")
+    use_com = (sys.platform == "win32" and os.environ.get("OFFICEVAL_COM_ENABLED") == "1")
+    if not soffice and not use_com:
+        return False, []
+    tmp_dir = tempfile.mkdtemp(prefix="ov019_pdf_")
+    pdf_path = None
+    try:
+        if use_com:
+            try:
+                import win32com.client  # type: ignore
+                dst = os.path.join(tmp_dir, "out.pdf")
+                app = win32com.client.DispatchEx("Word.Application")
+                app.Visible = False
+                app.DisplayAlerts = 0
+                try:
+                    wdoc = app.Documents.Open(os.path.abspath(file_path), ReadOnly=True)
+                    try:
+                        wdoc.ExportAsFixedFormat(dst, 17)
+                    finally:
+                        wdoc.Close(False)
+                finally:
+                    app.Quit()
+                if os.path.isfile(dst):
+                    pdf_path = dst
+            except Exception:
+                pdf_path = None
+        if pdf_path is None and soffice:
+            try:
+                lo_profile_uri = "file:///" + os.path.abspath(
+                    os.path.join(tmp_dir, "lo_profile")).replace("\\", "/").lstrip("/")
+                subprocess.run(
+                    [soffice, "-env:UserInstallation=" + lo_profile_uri,
+                     "--headless", "--convert-to", "pdf", "--outdir", tmp_dir,
+                     os.path.abspath(file_path)],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45, check=False,
+                )
+                cands = [os.path.join(tmp_dir, f) for f in os.listdir(tmp_dir)
+                         if f.lower().endswith(".pdf")]
+                if cands:
+                    pdf_path = cands[0]
+            except Exception:
+                pdf_path = None
+        if not pdf_path or not os.path.isfile(pdf_path):
+            return False, []
+        pdf = _fitz.open(pdf_path)
+        try:
+            n_pages = len(pdf)
+            start_idx = 1 if (has_cover and n_pages > 1) else 0
+            end_idx = n_pages
+            for i in range(start_idx, n_pages):
+                txt = _squeeze(pdf[i].get_text() or "")
+                if _squeeze(ANSWER_TITLE) in txt:
+                    end_idx = i
+                    break
+            # 试题正文页为 [start_idx, end_idx)；剔除正文最后一页（末尾自然结束页）
+            body_end = max(start_idx, end_idx - 1)
+            margin_top_pt = (geom.get("top") or 2.5) * PT_PER_CM
+            margin_bot_pt = (geom.get("bottom") or 2.5) * PT_PER_CM
+            hits = []
+            for i in range(start_idx, body_end):
+                page = pdf[i]
+                ph = float(page.rect.height)
+                printable_bottom = ph - margin_bot_pt
+                if printable_bottom <= margin_top_pt + 20.0:
+                    continue
+                max_y = margin_top_pt
+                try:
+                    pix = page.get_pixmap(dpi=72)
+                    w_px, h_px, n_ch = pix.width, pix.height, pix.n
+                    buf = pix.samples
+                    stride = w_px * n_ch
+                    y_top_px = int(margin_top_pt * h_px / ph)
+                    y_bot_px = min(h_px, int(printable_bottom * h_px / ph))
+                    for py in range(y_bot_px - 1, max(y_top_px - 1, -1), -1):
+                        row = buf[py * stride:(py + 1) * stride]
+                        if min(row) < 245:
+                            max_y = (py + 1) * ph / h_px
+                            break
+                except Exception:
+                    continue
+                used_cm = (max_y - margin_top_pt) / PT_PER_CM
+                blank_cm = (printable_bottom - max_y) / PT_PER_CM
+                if used_cm >= 2.0 and blank_cm > 5.0:
+                    hits.append((i - start_idx + 1, round(blank_cm, 2), "渲染实测页底连续空白"))
+            return True, hits
+        finally:
+            pdf.close()
+    finally:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+
+
+def _para_has_flag(p, local_name):
+    ppr = _pPr(p)
+    if ppr is None:
+        return False
+    el = ppr.find(qn("w:" + local_name))
+    if el is None:
+        return False
+    val = el.get(_VAL)
+    return val is None or str(val).lower() not in ("0", "false", "off")
+
+
+def _estimate_para_metrics(ctx, p, avail_cm):
+    """估算段落排版高度（cm），返回 (height_cm, line_h_cm, has_img, is_empty, break_before, break_after, keep_next)。"""
+    sp = _spacing_of(ctx, p)
+    before_pt = (_int_or_none(sp["before"]) or 0) / 20.0
+    after_pt = (_int_or_none(sp["after"]) or 0) / 20.0
+    runs = _runs_of(p)
+    sizes = [_run_size_pt(ctx, r) for r in runs if (_text_of(r) or "").strip()]
+    fs_pt = max(sizes) if sizes else 12.0
+    line_raw = _int_or_none(sp["line"])
+    line_rule = sp["lineRule"]
+    if line_rule == "exact" and line_raw:
+        lh_pt = line_raw / 20.0
+    elif line_rule == "atLeast" and line_raw:
+        lh_pt = max(fs_pt * 1.15, line_raw / 20.0)
+    elif line_raw:
+        lh_pt = fs_pt * 1.15 * (line_raw / 240.0)
+    else:
+        lh_pt = fs_pt * 1.15 * 1.5
+    lh_cm = max(0.35, lh_pt / PT_PER_CM)
+
+    ind = _ind_of(ctx, p)
+    used_ind_cm = ((ind["left"] or 0) + (ind["right"] or 0)) / TWIPS_PER_CM
+    line_w_cm = max(4.0, avail_cm - used_ind_cm)
+
+    raw_text = _text_of(p)
+    drawings = _drawings_of(p)
+    img_h_cm = 0.0
+    for node, _embed in drawings:
+        ext = _extent_of(node)
+        if ext:
+            img_h_cm = max(img_h_cm, ext[1] / EMU_PER_CM)
+    has_img = img_h_cm > 0.1
+    is_empty = (not _squeeze(raw_text)) and (not has_img)
+
+    if is_empty:
+        body_h_cm = lh_cm
+    else:
+        text_h_cm = 0.0
+        if _squeeze(raw_text):
+            lines = 0
+            for seg in raw_text.split("\n"):
+                if not seg:
+                    lines += 1
+                else:
+                    seg_cm = _text_width_pt(seg, fs_pt) / PT_PER_CM
+                    lines += max(1, int(math.ceil(seg_cm / line_w_cm)))
+            text_h_cm = lines * lh_cm
+        body_h_cm = text_h_cm + img_h_cm
+
+    total_h_cm = body_h_cm + (before_pt + after_pt) / PT_PER_CM
+    break_before = _para_has_flag(p, "pageBreakBefore")
+    has_br_page = any(br.get(_TYPE) == "page" for br in p.iter(_BR))
+    sect = p.find(".//" + _SECTPR)
+    has_sect_break = sect is not None and (_sub_val(sect, "w:type") or "nextPage") != "continuous"
+    keep_next = _para_has_flag(p, "keepNext")
+    return total_h_cm, lh_cm, has_img, is_empty, break_before, (has_br_page or has_sect_break), keep_next
+
+
+def _estimate_table_height_cm(ctx, tbl, avail_cm):
+    total_cm = 0.0
+    for tr in tbl.findall(_TR):
+        row_cm = 0.0
+        trpr = tr.find(qn("w:trPr"))
+        if trpr is not None:
+            trh = trpr.find(qn("w:trHeight"))
+            if trh is not None:
+                v = _int_or_none(trh.get(_VAL))
+                if v:
+                    row_cm = v / TWIPS_PER_CM
+        cells = tr.findall(_TC)
+        col_w = max(2.5, avail_cm / max(1, len(cells)))
+        est_cell = 0.0
+        for tc in cells:
+            ch = 0.0
+            for p in tc.findall(_P):
+                ph, _lh, _hi, _ie, _bb, _ba, _kn = _estimate_para_metrics(ctx, p, col_w)
+                ch += ph
+            est_cell = max(est_cell, ch + 0.12)
+        total_cm += max(row_cm, est_cell, 0.55)
+    return total_cm
+
+
+def _detect_static_bottom_blanks(ctx, body_els, geom):
+    """无外部渲染器时，基于 OOXML 版面几何模拟正文流式分页，检出 >5cm 页底连续空白：
+    1) 非末页内由手动分页符/分节符/pageBreakBefore 留出的 >5cm 页底空白；
+    2) 高度 >5cm 的图文块/keepNext 不可拆分块被迫整块挤到下一页，在当前页底留出 >5cm 空白；
+    3) 试题正文内部连续空段累计高度超过 5cm。"""
+    avail_cm = _text_area_cm(geom) or 16.0
+    page_h_cm = ((geom.get("h") or 29.7)
+                 - (geom.get("top") if geom.get("top") is not None else 2.5)
+                 - (geom.get("bottom") if geom.get("bottom") is not None else 2.5))
+    if page_h_cm < 10.0:
+        page_h_cm = 24.7
+
+    # 截取试题正文（排除参考答案及之后内容）
+    exam_els = []
+    for el in body_els:
+        if el.tag not in (_P, _TBL):
+            continue
+        if _squeeze(ANSWER_TITLE) in _squeeze(_text_of(el)):
+            break
+        exam_els.append(el)
+    # 去掉正文末尾（含（试卷结束）之后）用于把参考答案顶到下一页的尾随空段/分页段
+    while exam_els:
+        tail = exam_els[-1]
+        if tail.tag == _P and not _squeeze(_text_of(tail)) and not _drawings_of(tail):
+            exam_els.pop()
+        else:
+            break
+    if not exam_els:
+        return []
+
+    # 展开元素为带排版属性的原子单元
+    items = []
+    for el in exam_els:
+        if el.tag == _TBL:
+            h_cm = _estimate_table_height_cm(ctx, el, avail_cm)
+            items.append({
+                "kind": "tbl", "h": h_cm, "lh": 0.7, "has_img": False,
+                "is_empty": False, "break_before": False, "break_after": False,
+                "keep_next": False, "indivisible": True, "text": _norm(_text_of(el))[:18],
+            })
+        else:
+            h_cm, lh_cm, has_img, is_empty, bb, ba, kn = _estimate_para_metrics(ctx, el, avail_cm)
+            items.append({
+                "kind": "p", "h": h_cm, "lh": lh_cm, "has_img": has_img,
+                "is_empty": is_empty, "break_before": bb, "break_after": ba,
+                "keep_next": kn, "indivisible": has_img, "text": _norm(_text_of(el))[:18],
+            })
+
+    # 将 keepNext 链合并为不可拆块（注意：不跨越强制分页符）
+    blocks = []
+    idx = 0
+    while idx < len(items):
+        grp = [items[idx]]
+        while grp[-1]["keep_next"] and not grp[-1]["break_after"] and idx + 1 < len(items):
+            nxt = items[idx + 1]
+            if nxt["break_before"]:
+                break
+            grp.append(nxt)
+            idx += 1
+        blocks.append({
+            "h": sum(x["h"] for x in grp),
+            "lh": max(x["lh"] for x in grp),
+            "has_img": any(x["has_img"] for x in grp),
+            "is_empty": all(x["is_empty"] for x in grp),
+            "break_before": grp[0]["break_before"],
+            "break_after": grp[-1]["break_after"],
+            "indivisible": len(grp) > 1 or grp[0]["indivisible"],
+            "text": next((x["text"] for x in grp if x["text"]), ""),
+        })
+        idx += 1
+
+    # 统计每个块之后是否还有实质正文（过滤掉正文末页末尾留白）
+    has_subsequent = [False] * len(blocks)
+    seen_content = False
+    for i in range(len(blocks) - 1, -1, -1):
+        has_subsequent[i] = seen_content
+        if not blocks[i]["is_empty"]:
+            seen_content = True
+
+    hits = []
+    page_no = 1
+    cur_y = 0.0
+    empty_run_cm = 0.0
+
+    for i, blk in enumerate(blocks):
+        if blk["break_before"] and cur_y > 0.05:
+            blank_cm = page_h_cm - cur_y
+            if cur_y >= 2.0 and blank_cm > 5.0 and (not blk["is_empty"] or has_subsequent[i]):
+                hits.append((page_no, round(blank_cm, 2), "段前分页符前留白"))
+            page_no += 1
+            cur_y = 0.0
+            empty_run_cm = 0.0
+
+        if blk["is_empty"]:
+            empty_run_cm += blk["h"]
+            if empty_run_cm > 5.0 and has_subsequent[i]:
+                hits.append((page_no, round(empty_run_cm, 2), "正文内连续空段留白"))
+                empty_run_cm = 0.0
+        else:
+            empty_run_cm = 0.0
+
+        h = blk["h"]
+        if blk["indivisible"] and h <= page_h_cm:
+            if cur_y > 0.05 and cur_y + h > page_h_cm + 0.05:
+                blank_cm = page_h_cm - cur_y
+                if cur_y >= 2.0 and blank_cm > 5.0:
+                    tag = "图文块" if blk["has_img"] else "不可拆块"
+                    hits.append((page_no, round(blank_cm, 2), "%s被挤到下一页" % tag))
+                page_no += 1
+                cur_y = h
+            else:
+                cur_y += h
+        else:
+            # 普通段落可跨行自然分页，按行流式推进
+            rem = h
+            while cur_y + rem > page_h_cm + 0.05:
+                fit = max(0.0, page_h_cm - cur_y)
+                lines_fit = int(fit / max(0.35, blk["lh"]))
+                if lines_fit <= 0 and cur_y > 0.05:
+                    page_no += 1
+                    cur_y = 0.0
+                    continue
+                consumed = lines_fit * max(0.35, blk["lh"])
+                if consumed <= 0.0:
+                    consumed = min(rem, page_h_cm)
+                rem = max(0.0, rem - consumed)
+                page_no += 1
+                cur_y = 0.0
+            cur_y += rem
+
+        if blk["break_after"]:
+            blank_cm = page_h_cm - cur_y
+            if has_subsequent[i] and cur_y >= 2.0 and blank_cm > 5.0:
+                hits.append((page_no, round(blank_cm, 2), "手动分页符/分节符前留白"))
+            page_no += 1
+            cur_y = 0.0
+            empty_run_cm = 0.0
+
+    return hits
+
+
 # ========== 对外入口 ==========
 
 def _one_line(text, limit=200):
@@ -1316,9 +1658,19 @@ def _evaluate_impl(file_path, result):
                           else "段落对齐=%s" % _jc_of(fig2["para"])))
 
     # ---------- 22 -3 正文页面底部出现 >5cm 连续空白 ----------
-    # 页底连续空白的高度只能在真实分页之后测量，OOXML 静态解析拿不到内容底边坐标；
-    # 按“减分需证据”的口径，本项一律判为未出现（不凭猜测扣分）。
-    results.append("-0：试题正文各页底部未出现高度超过 5cm 的连续空白区域（未渲染，按未出现处理）")
+    # 优先使用真实 PDF 渲染实测每页正文底边留白；无外部渲染器时，基于 OOXML 版面几何
+    # 模拟正文流式分页，检出图文块/keepNext 不可拆块整块换页、手动分页符或连续空段造成
+    # 的 >5cm 页底连续空白。
+    rendered_ok, blank_hits = _render_pdf_bottom_blanks(
+        file_path, geom, has_cover=(split_mode in ("sectPr", "pageBreak")))
+    if not rendered_ok:
+        blank_hits = _detect_static_bottom_blanks(ctx, body_els, geom)
+    if not blank_hits:
+        mode_note = "渲染实测" if rendered_ok else "OOXML版面流式估算"
+        results.append("-0：试题正文各页底部未出现高度超过 5cm 的连续空白区域（%s）" % mode_note)
+    else:
+        brief = "；".join("第%d页底约 %.1fcm（%s）" % (pg, cm, why) for pg, cm, why in blank_hits[:3])
+        results.append("-3：试题正文页面底部出现高度超过 5cm 的连续空白区域（%s）" % brief)
 
 
     # ---------- 23 -3 第31题 6 行作答横线在单行内完整排布 ----------

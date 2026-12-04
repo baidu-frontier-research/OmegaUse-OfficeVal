@@ -206,6 +206,8 @@ DOC_TITLE = '智慧园区再生水回用管网更新项目风险因素识别与�
 DOC_SUBJECT = '论文预答辩'
 DOC_CREATOR = 'OpenAI'
 DOC_LASTMOD = '张增慧'
+CORE_NS = 'http://schemas.openxmlformats.org/package/2006/metadata/core-properties'
+DC_NS = 'http://purl.org/dc/elements/1.1/'
 
 # 允许与演示文稿同目录存在、不算"额外交付文件"的辅助文件
 ALLOWED_SIDECAR_EXT = ('.py', '.pyc')
@@ -1160,8 +1162,8 @@ def _score(pkg, file_path, dir_path, result):
         bool(aux_bad), "附属部件异常：%s" % ('；'.join(aux_bad[:6]) or '无'))
 
     # -1：文件标识信息被改动——文件名被叠加"更新版""论文预答辩""切换动画版"等
-    #     描述性前后缀而未沿用"智慧园区再生水管网"，或文档属性中的标题、主题、
-    #     作者与最后修改人被改写清空
+    #     描述性前后缀而未沿用"智慧园区再生水管网"，或文档属性部件缺失/被写成
+    #     无关值（发布源文件属性为空，为空不扣分）
     id_bad = []
     stem = os.path.splitext(os.path.basename(file_path))[0]
     if FILE_STEM_KEY not in stem:
@@ -1170,20 +1172,29 @@ def _score(pkg, file_path, dir_path, result):
     hit_tokens = [t for t in BAD_NAME_TOKENS if t.lower() in low]
     if hit_tokens:
         id_bad.append('文件名叠加了描述性前后缀：%s' % '、'.join(hit_tokens))
-    core = pkg.text('docProps/core.xml')
+    core_bytes = pkg.read('docProps/core.xml') if pkg.has('docProps/core.xml') else b''
+    try:
+        # 直接解析原始字节，由 XML 声明决定编码（UTF-8 / UTF-16 均可）
+        core_root = ET.fromstring(core_bytes) if core_bytes else None
+    except ET.ParseError:
+        core_root = None
+    if core_root is None or core_root.tag != '{%s}coreProperties' % CORE_NS:
+        id_bad.append('文档属性部件缺失或命名空间错误')
 
-    def _core(tag):
-        m = re.search(r'<(?:[a-zA-Z0-9]+:)?%s[^>]*>(.*?)</' % tag, core, re.S)
-        return (m.group(1).strip() if m else '')
+    def _core(tag, ns):
+        if core_root is None:
+            return ''
+        node = core_root.find('{%s}%s' % (ns, tag))
+        return (node.text or '').strip() if node is not None else ''
 
-    for tag, want, label in (('title', DOC_TITLE, '标题'),
-                             ('subject', DOC_SUBJECT, '主题'),
-                             ('creator', DOC_CREATOR, '作者'),
-                             ('lastModifiedBy', DOC_LASTMOD, '最后修改人')):
-        got = _core(tag)
-        if got != want:
-            id_bad.append('文档属性%s被改为"%s"' % (label, got or '空'))
-    pen(-1, "文件标识信息被改动——文件名被叠加\"更新版\"\"论文预答辩\"\"切换动画版\"等描述性前后缀而未沿用\"智慧园区再生水管网\"，或文档属性中的标题\"智慧园区再生水回用管网更新项目风险因素识别与治理策略研究\"、主题\"论文预答辩\"、作者与最后修改人被改写清空",
+    for tag, ns, want, label in (('title', DC_NS, DOC_TITLE, '标题'),
+                                 ('subject', DC_NS, DOC_SUBJECT, '主题'),
+                                 ('creator', DC_NS, DOC_CREATOR, '作者'),
+                                 ('lastModifiedBy', CORE_NS, DOC_LASTMOD, '最后修改人')):
+        got = _core(tag, ns)
+        if got and got != want:
+            id_bad.append('文档属性%s被改为"%s"' % (label, got))
+    pen(-1, "文件标识信息被改动——文件名被叠加\"更新版\"\"论文预答辩\"\"切换动画版\"等描述性前后缀而未沿用\"智慧园区再生水管网\"，或文档属性部件缺失/被写成无关值（属性为空不扣分）",
         bool(id_bad), "标识异常：%s" % ('；'.join(id_bad[:6]) or '无'))
 
         # -1：随演示文稿一并交付了未被要求的额外文件，如说明文档、脚本、日志、

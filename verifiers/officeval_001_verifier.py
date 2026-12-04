@@ -1194,10 +1194,68 @@ def evaluate_file(file_path):
     return rec
 
 
+_CANONICAL_SLOTS = ('01', '02', '03', '04', '05', '06', '07', '08')
+
+
+def _slot_excluded_indices(slot_key):
+    """依据 BASELINE_FALLBACK 返回指定槽位在交付前已成立（应从满分基数扣除）的条目下标。"""
+    d = BASELINE_FALLBACK.get(slot_key or '')
+    if not d:
+        return set()
+    a, l, i = d['sections']
+    excl = set()
+    if not d['goal_filled']:
+        excl.add(0)
+    if not d['eval_filled']:
+        excl.add(1)
+    if not a:
+        excl.add(2)
+    if not l:
+        excl.add(3)
+    if not i:
+        excl.add(4)
+    if not d['images']:
+        excl.add(5)
+    if not (d['images'] or a or l or i):
+        excl.add(6)
+    if not d['zhixiang']:
+        excl.add(7)
+    if d['proc'] == '三、':
+        excl.add(8)
+    if d['board'] in (None, '四、'):
+        excl.add(9)
+    if d['reflect'] in (None, '五、'):
+        excl.add(10)
+    if d['pages'] == 2:
+        excl.add(11)
+    if d['pages'] == 2 and d['layout_ok']:
+        excl.add(12)
+    if not d['images']:
+        excl.add(13)
+    return excl
+
+
+def _zero_file_items(slot_key, label_prefix=None):
+    """为缺交或解析失败的槽位生成零分明细（遵循该槽位的交付前基线排除规则，保持满分基数稳定）。"""
+    prefix = label_prefix if label_prefix is not None else slot_key
+    excl = _slot_excluded_indices(slot_key)
+    out = []
+    for idx, (label, mx) in enumerate(zip(_RULE_LABELS[:_N_FILE_RULES],
+                                          _MAX_DELTAS_ORDER[:_N_FILE_RULES])):
+        if idx in excl:
+            continue
+        out.append(dict(
+            rule='[%s] %s' % (prefix, label),
+            max_delta=mx, delta=0, hit=False))
+    return out
+
+
 def evaluate(dir_path=None):
-    """判定一次交付：本任务一次交付 8 份《课时学习方案》，细则按文件累计，
-       故对目录内全部 .docx 逐份判定后按条目求和；各文件满分基数因"交付前已成立
-       的条目不计分"而不等，max_score 即为逐文件核定后的满分之和。
+    """判定一次交付：本任务一次交付 8 份《课时学习方案》，细则按文件累计。
+       目录内交付文档按 01—08 八个标准槽位去重归位：
+       - 缺失的槽位按内置交付前基线补齐 0 分条目，防止漏交文件时 max_score 缩水；
+       - 同一槽位重复交付或超出 8 份的多余副本不再重复累加得分与满分，并在目录级末条扣 -1；
+       - 解析失败的文件同样按其槽位基线补齐 0 分条目，避免满分基数虚高。
        dir_path 省略时自动取脚本所在目录（见 _default_target），即把脚本放进
        交付目录直接运行，就核查该目录下的输出文件。"""
     if dir_path is None:
@@ -1220,15 +1278,44 @@ def evaluate(dir_path=None):
         return out
     names = [os.path.basename(p) for p in cands]
     out['file_name'] = '；'.join(names)
-    recs = [evaluate_file(p) for p in cands]
+
+    # 将交付文件映射到 01—08 标准槽位，重复槽位与超出 8 份的多余副本记入 dup_extra 不重复计分
+    slot_paths = {}
+    unmatched = []
+    dup_extra = []
+    for p in cands:
+        key = _file_key(os.path.basename(p))
+        if key in _CANONICAL_SLOTS:
+            if key not in slot_paths:
+                slot_paths[key] = p
+            else:
+                dup_extra.append(p)
+        else:
+            unmatched.append(p)
+    free_slots = [k for k in _CANONICAL_SLOTS if k not in slot_paths]
+    for p in unmatched:
+        if free_slots:
+            slot_paths[free_slots.pop(0)] = p
+        else:
+            dup_extra.append(p)
+
+    missing_slots = [k for k in _CANONICAL_SLOTS if k not in slot_paths]
+    slot_recs = {k: evaluate_file(slot_paths[k]) for k in _CANONICAL_SLOTS if k in slot_paths}
+    recs = [slot_recs[k] for k in _CANONICAL_SLOTS if k in slot_recs]
     usable = [r for r in recs if r['dim1_pass']]
     bad_names = [r['file_name'] for r in recs if not r['dim1_pass']]
     out['dim1_pass'] = bool(usable)
     if usable:
-        out['dim1_reason'] = ('%d/%d 份文档可正常打开、正文与表格可单独点选编辑%s'
-                              % (len(usable), len(recs),
-                                 ('；以下文件维度一未通过、完成度记 0：%s' % '、'.join(bad_names))
-                                 if bad_names else ''))
+        extra_notes = []
+        if bad_names:
+            extra_notes.append('以下文件维度一未通过、完成度记 0：%s' % '、'.join(bad_names))
+        if missing_slots:
+            extra_notes.append('缺失槽位 %s（对应条目记 0）' % '、'.join(missing_slots))
+        if dup_extra:
+            extra_notes.append('多余/重复文件 %d 份不重复计分' % len(dup_extra))
+        out['dim1_reason'] = ('%d/%d 份标准槽位文档可正常打开、正文与表格可单独点选编辑%s'
+                              % (len(usable), len(_CANONICAL_SLOTS),
+                                 ('；' + '；'.join(extra_notes)) if extra_notes else ''))
     else:
         # 维度一未通过：摘要里逐份带上各文件的具体原因，便于直接定位
         brief = '；'.join('%s：%s' % (r['file_name'], r['dim1_reason'] or (r['error'] or '未通过'))
@@ -1236,22 +1323,22 @@ def evaluate(dir_path=None):
         out['dim1_reason'] = ('%d 份文档均不可用（无法打开、正文变为图片或版面严重错乱），'
                               '完成度总分记 0。%s' % (len(recs), brief))
 
-    # 明细逐文件逐条列出：rule 前缀 [01]—[08] 标明判的是哪一份交付文档。
-    # 交付前该条已成立（无需动手即已满足）的条目，max_delta 记 0，即从该文件满分基数中扣除。
-    for r in recs:
-        if r['dim2_items']:
-            out['dim2_items'].extend(r['dim2_items'])
-        else:   # 该文件解析失败：仍逐条列出，按完成度记 0
-            for label, mx in zip(_RULE_LABELS[:_N_FILE_RULES],
-                                 _MAX_DELTAS_ORDER[:_N_FILE_RULES]):
-                out['dim2_items'].append(dict(
-                    rule='[%s] %s' % (_file_key(r['file_name']), label),
-                    max_delta=mx, delta=0, hit=False))
-    # 末条为目录级：交付份数与重名
-    stems = [re.match(r'\s*(\d{2})', n) for n in names]
-    keys = [s.group(1) for s in stems if s]
-    dup = sorted({k for k in keys if keys.count(k) > 1})
-    hit_last = len(cands) < 8 or bool(dup) or len(set(names)) != len(names)
+    # 明细按 01—08 标准槽位逐份逐条列出：rule 前缀 [01]—[08] 标明判的是哪一份交付文档。
+    # 交付前该条已成立（无需动手即已满足）的条目不计入满分基数；缺交或解析失败的槽位按该槽位
+    # 基线补齐 0 分条目，确保 max_score 稳定对齐完整 8 份任务。
+    for slot in _CANONICAL_SLOTS:
+        if slot in slot_recs:
+            r = slot_recs[slot]
+            if r['dim2_items']:
+                out['dim2_items'].extend(r['dim2_items'])
+            else:
+                out['dim2_items'].extend(_zero_file_items(slot, _file_key(r['file_name'])))
+        else:
+            out['dim2_items'].extend(_zero_file_items(slot, slot))
+
+    # 末条为目录级：交付份数与重名（缺交、重复槽位、同名或超出 8 份均触发 -1）
+    hit_last = (bool(missing_slots) or bool(dup_extra)
+                or len(cands) != len(_CANONICAL_SLOTS) or len(set(names)) != len(names))
     out['dim2_items'].append(dict(
         rule='[交付目录] %s' % _RULE_LABELS[_N_FILE_RULES],
         max_delta=-1, delta=-1 if hit_last else 0, hit=hit_last))

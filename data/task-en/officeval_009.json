@@ -1,6 +1,6 @@
 {
   "id": "officeval_009",
-  "instruction": "I need the tables revised: when a long table continues onto the next page, its header row must also be repeated on that page. For a table that spans pages, add the three-character text “Continued on next page” at the bottom of the table on the preceding page, positioned as shown in the image.",
+  "instruction": "I need the tables revised: when a long table continues onto the next page, its header row must also be repeated on that page. For a table that spans pages, add the three-character Chinese text “续下页” (“Continued on next page”) at the bottom of the table on the preceding page, positioned as shown in the image.",
   "operation_intent": "Reformat",
   "domain": "Academic Papers",
   "human_labor_time": 74,

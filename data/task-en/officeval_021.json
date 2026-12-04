@@ -1,6 +1,6 @@
 {
   "id": "officeval_021",
-  "instruction": "Reformat the “Version to Be Revised (2)” file to match the formatting of the template file. After completing the reformatting, delete the two technical roadmaps from the first file.",
+  "instruction": "Reformat “毕业设计论文.docx” to match the formatting of “毕业设计论文开题报告 (模版).docx”. After completing the reformatting, delete the two technical roadmaps from “毕业设计论文.docx”.",
   "operation_intent": "Reformat",
   "domain": "Academic Papers",
   "human_labor_time": 77,

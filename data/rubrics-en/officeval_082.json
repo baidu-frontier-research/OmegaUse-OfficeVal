@@ -3,21 +3,38 @@
   "instruction": "In the “1111” spreadsheet, set it up so that when items on the left are checked, the selected content is automatically displayed on the right (as indicated by the red arrow in the image).",
   "rubrics": {
     "dim1": [
-      "The delivered file is in .xlsx or .xlsm format and can be opened successfully.",
-      "On the “1111” worksheet, the user tag dimension table on the left remains as editable cells and must not be converted into an image, screenshot, or non-editable object.",
-      "On the “1111” worksheet, the checkbox controls on the left, linked cells, and automatic display area on the right are all editable, or their logic can be modified further."
+      "Deliver 1 Excel file that opens normally (.xlsx or .xlsm; the instruction does not restrict implementation, and macro implementations also earn credit). Content consists of real, individually selectable/editable cells and controls, not table screenshots or pasted whole images. Selection and aggregation work immediately after opening, and formulas calculate normally rather than displaying as text. If the file requires repair to open, the table becomes an uneditable image, an entire formula column displays strings, or severe layout corruption makes it unusable (widespread overlap, displacement, missing content, or controls stacked at one position), the total completion score is immediately 0."
     ],
     "dim2": [
-      "+5: “1111” worksheet tag checkbox controls: Every tag option in columns B and C has a clickable checkbox control to its left or within its cell. The number of controls matches the number of tag options, the checkbox controls do not obscure the tag text, and clicking a control toggles it between checked and unchecked states. Each checkbox control is linked to a Boolean value, formula condition, or VBA logic for the corresponding row and column; when a tag is checked, it is recognized as selected, and when it is unchecked, it is recognized as unselected.",
-      "+5: “1111” worksheet single-item selection display behavior: After any tag option in column B is checked, the text of that tag appears in the automatic display area on the right; after any tag option in column C is checked, the text of that tag appears in the automatic display area on the right. When any checked tag is unchecked, the text of that tag disappears from the automatic display area on the right at the same time, while the other tags that remain checked continue to be displayed.",
-      "+1: “1111” worksheet right-side output list row height: The row height in the output area on the right is 20–24 pt, the text is displayed in full, and long text wraps automatically or the column is wide enough, with no text truncated to the point of being unreadable.",
-      "+1: “1111” worksheet right-side output font: The output text on the right uses Microsoft YaHei, SimSun, or Calibri, at 9–12 pt, in black or dark gray, with left or center alignment, and is clear and readable overall.",
-      "+3: “1111” worksheet control size: Each checkbox or checkable area is approximately 0.25cm–0.5cm in width and height, is uniform in size, can be clicked with the mouse, and does not extend beyond the boundaries of its cell.",
-      "+1: “1111” worksheet left-side table borders: The area has complete borders; horizontal and vertical dividing lines are thin light-gray or white lines, and the table's row and column structure is clear. The body rows have a white or very light gray fill, and the category dimension in column A may use light green or white shading.",
-      "-5: “1111” worksheet column widths do not meet the requirements: Column A is approximately 8–12 characters wide, columns B and C are approximately 24–26 characters wide, the output columns I and J on the right are similar in width to columns B and C at approximately 24–26 characters, and all primary tag text and right-side result text can be displayed in full.",
-      "-1: On the right side of the “1111” worksheet, “Dimension Category (Selected)” or a similar selected-results title does not appear near I4:J4.",
-      "-1: Intermediate values such as TRUE, FALSE, 0, 1, #VALUE!, #N/A, and #CALC! appear in the display area in columns I and J on the right.",
-      "-5: The user tag dimension table on the left in columns A through C has been converted into an image or screenshot."
+      "+5: Labels in B5:C68 toggle selected/unselected directly with one click using checkbox-type controls, without opening dropdowns or manually entering/copying tick symbols.",
+      "+5: Selection controls cover all 126 labeled cells in B5:B68 and C5:C68, without omissions/duplicates; the two unlabeled cells B32 and B58 have no controls.",
+      "+3: Each selection control links to an independent state cell (such as column D/E on the same row), recording TRUE/FALSE for formula reference.",
+      "+3: Controls align one-to-one with their label cells and lie inside cell borders, without obscuring labels, occupying the wrong row, or extending outside the table.",
+      "+1: No static \"□\" placeholders remain in label cells; selection marks do not duplicate static symbols.",
+      "+5: Below column I's \"维度分类（选定）\" header on the table's right, formulas or workbook event macros automatically output selected content and refresh immediately after selection, without manual entry, manually running macros, or clicking buttons.",
+      "+3: Summary entries pair classification dimension with label name, either together (\"基础信息：新用户\") or in separate dimension/label columns.",
+      "+3: Summary results run continuously from top to bottom without blank rows for unselected entries; deselecting an item removes it and shifts following results up automatically.",
+      "+3: Summary formulas cover all data in rows 5–68, including all dimension groups such as basic information, spending destinations, usage scenarios, everyday hobbies, and purchase motivations; selection in any row can be summarized.",
+      "+3: The summary has enough rows for all 126 potentially selected labels, without truncation when the last row, 68, is selected.",
+      "+1: With no labels selected, the summary is blank, without #N/A, #VALUE!, #DIV/0!, 0, or other errors/placeholders.",
+      "+1: Summary cells wrap text or have enough width to display complete \"dimension: label\" text without truncation.",
+      "+1: The summary header matches the left table's dark-green (115E59) fill, bold white text, and horizontal/vertical centering.",
+      "+3: Selection and aggregation work entirely within one workbook, using controls/formulas or VBA event macros, without external scripts, saving/reopening, or manual refresh.",
+      "-1: Merged A1:C1 \"用户标签维度表\" fails to use bold white 16 pt, fill 0F766E, horizontal/vertical centering, and row height 30.",
+      "-1: The merged pale separator A2:C2 fails to have fill CCFBF1, row height 22, and no text.",
+      "-1: Any content is written to row 3, or its height increases to 22 or more, including to accommodate instructions or hint boxes.",
+      "-1: Headers A4, B4, C4 fail to read \"分类维度\", \"标签选项一\", \"标签选项二\" respectively, with bold white 11 pt, fill 115E59, horizontal/vertical centering, and row height 24.",
+      "-3: Any label text in B5:C68 is added to, deleted, rewritten, or overwritten (for example, nonlabel characters such as \"61\", missing labels, or replacement by numbers/formulas/TRUE-FALSE), leaving the 126 labels incomplete.",
+      "-1: Dimension cells A5:A68 fail to use bold 10 pt, horizontal/vertical centering, text wrapping, and segment fills for the 5 dimension groups (E0F2FE, ECFDF5, FEF3C7, F5F3FF, FFE4E6).",
+      "-1: Label cells B5:C68 fail to use 10 pt, left alignment, text wrapping, thin CBD5E1 borders, and alternating segment fills F8FAFC / FFFFFF.",
+      "-1: Row heights for rows 5–68 fail to be 22.",
+      "-1: Rows/columns are inserted or deleted in A5:C68, misaligning column A's dimension groups with labels in B/C or changing their correspondence.",
+      "-1: Columns A, B, or C are resized so that labels cannot be displayed completely (text truncates or displays ####).",
+      "-1: I2:J3 fails to remain without text/fill; added \"操作说明\", \"使用提示\", or colored shading all count.",
+      "-1: I4 fails to remain an independent cell, being merged with J4.",
+      "-1: I4 fails to have fill 115E59, bold white 11 pt, horizontal/vertical centering, and medium CCCCCC top/left/right borders; changing the fill to another green or changing font/size counts.",
+      "-1: Worksheet count/names change, including added instruction/temporary sheets or renaming \"标签维度表\".",
+      "-1: View settings such as freeze panes, gridline visibility, or worksheet-tab color change."
     ]
   }
 }

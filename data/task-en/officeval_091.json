@@ -1,6 +1,6 @@
 {
   "id": "officeval_091",
-  "instruction": "1. Enter the data from the first image into this spreadsheet. Convert the unit in the “Weight” column of the image data entered into the spreadsheet from kg to tons. Do not change any of the spreadsheet's existing formatting or data.\n2. Organize the spreadsheet data: By customer name and product type (grouped into the major categories “Starter Feed,” “Nursery/Fattening Feed,” “Layer Feed,” “Waterfowl Feed,” “Sinking Fish Feed,” and “Floating Fish Feed”), separately calculate the quantity in each major category for each customer.",
+  "instruction": "1. Enter the data from the first image into this spreadsheet. Convert the unit in the “Weight” column of the image data entered into the spreadsheet from kg to tons. Do not change any of the spreadsheet's existing formatting or data.\n2. Organize the spreadsheet data: By customer name and product type (grouped into the major categories “开口料” (Starter Feed), “保育/育肥料” (Nursery/Fattening Feed), “蛋禽料” (Layer Feed), “水禽料” (Waterfowl Feed), “沉水鱼料” (Sinking Fish Feed), and “浮水鱼料” (Floating Fish Feed)), separately calculate the quantity in each major category for each customer.",
   "operation_intent": "Extract",
   "domain": "Business Operations",
   "human_labor_time": 94,

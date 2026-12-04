@@ -213,8 +213,15 @@ def _parse_area(area):
 
 
 def _area_cells(area):
-    """区域地址展开为单元格地址列表。"""
-    box = _parse_area(area)
+    """区域地址（A1 字符串或 (c1, r1, c2, r2) 四元组）展开为单元格地址列表。"""
+    if isinstance(area, (tuple, list)) and len(area) == 4:
+        c1, r1, c2, r2 = area
+        if None in (c1, r1, c2, r2):
+            return []
+        box = (min(int(c1), int(c2)), min(int(r1), int(r2)),
+               max(int(c1), int(c2)), max(int(r1), int(r2)))
+    else:
+        box = _parse_area(area)
     if not box:
         return []
     c1, r1, c2, r2 = box
@@ -2175,8 +2182,13 @@ def _dim2_penalty(wb, st, ds, ds_titled, textboxes, emit):
     p13 = False
     bad_nf = []
     for ref in _area_cells(box_b3e5):
+        cell = ds.cell(ref) if ds else None
+        is_text_cell = bool(cell and cell.get("num") is None and cell.get("text") is not None)
         code = st.numfmt_of(ds.style_at(ref)) if ds else None
-        if not _is_int_thousands_fmt(code):
+        if is_text_cell:
+            p13 = True
+            bad_nf.append("%s=文本型(%r)" % (ref, cell.get("text")))
+        elif not _is_int_thousands_fmt(code):
             p13 = True
             bad_nf.append("%s=%s" % (ref, code))
     emit(p13, "、".join(bad_nf))

@@ -1,15 +1,31 @@
 {
   "id": "officeval_078",
-  "instruction": "麻烦将\"CRM_pipeline_restyled_reordered\"文件插到\"区域协同汇报\"文件第8页右边的空白处做一个超链接",
+  "instruction": "麻烦将\"CRM_pipeline_restyled_reordered.xlsx\"文件插到\"区域协同汇报.pptx\"文件第8页右边的空白处做一个超链接",
   "rubrics": {
     "dim1": [
-      "交付文件为.pptx格式，文件能够正常打开、编辑和放映。",
-      "PPT保持10页"
+      "交付文件为1个可正常打开的PowerPoint演示文稿（.pptx）；若文件损坏无法打开导致不可用，则完成度总分直接记0"
     ],
     "dim2": [
-      "+5：第8页右侧空白区域超链接：左边缘距页面左边线约26.0至29.0厘米，整体位于页面右侧约77%至95%区域。上边缘距页面上边线约5.0至11.0厘米，不进入顶部标题区或底部橙色圆形区域。宽度约3.5至5.5厘米、高度约1.5至3.5厘米，能够清楚点击且不过度占据空白区域。使用Excel图标、文件图标或带文字的按钮超链接，能够直观表达“打开Excel文件”。",
-      "+5：第8页放映状态：单击超链接对象后能够调用Excel或系统默认表格程序打开工作簿。通过PowerPoint支持的“Ctrl+单击”或“打开超链接”操作能够访问Excel文件。",
-      "-3：PPT页数不是10页"
+      "+5：第8页新增了指向.xlsx工作簿文件的可点击超链接对象（形状或文本框上挂有TargetMode为External的外部文件超链接，点击可调起表格软件打开工作簿，而非跳转到演示文稿内部某一页或网页地址），不是仅粘贴一段无链接的文字或一张图片",
+      "+3：超链接的目标文件名与随附工作簿完全一致（CRM_pipeline_restyled_reordered.xlsx），未指向\"…(2).xlsx\"\"副本\"\"临时目录\"等不存在的路径，点击后不弹出\"无法找到/无法打开指定的文件\"",
+      "+3：随交付一并提供被链接的工作簿CRM_pipeline_restyled_reordered.xlsx，且与演示文稿位于同一目录，使相对路径超链接换机后仍可点开",
+      "+5：超链接对象完整落在第8页表格右侧的空白区内（左边界≥25.7cm、右边界≤32.5cm，即落在表格右边界25.65cm之外、版心右侧界线以内；上边界≥4.0cm、下边界≤14.5cm，与表格所在正文区同高），不进入页面顶部标题区（0-3.5cm）、表格下方说明行（17.2cm起）与页脚行（18.0cm起）",
+      "+3：以超链接方式实现，未把整份工作簿以内嵌OLE对象或整表复制粘贴的方式塞进页面",
+      "+1：超链接对象带有可读的提示文字（工作簿名称或\"打开CRM Pipeline\"等），不是无文字的透明块或看不见的热区",
+      "+1：超链接对象尺寸适中（宽1.5-7.0cm、高0.6-5.5cm），完整位于幻灯片可见范围内、文字不溢出对象边界或幻灯片边界，且不与第8页表格（左1.65cm、上4.37cm、宽24.0cm、高12.57cm）、右上紫色圆形、右下橙色圆形、底部横线等已有元素相互压盖",
+      "-3：第8页除超链接载体本身外，还新增了指令未要求的其他图形/图片/文本框（如装饰卡片底板、按钮底板、自制Excel图标图片等），每多出一类多余元素即扣",
+      "-3：第8页嵌入了整份工作簿的OLE对象（双击可在页面内编辑的Excel对象），使演示文稿内多出一份会与源工作簿失去同步的数据副本，文件体积增大10万字节以上",
+      "-1：新增对象存在观感瑕疵：同一张卡片的圆角轮廓被重复绘制形成双层描边，或右边界越过第8页版心右侧界线（底部横线右端32.13cm）打破与页面其余元素的右对齐关系",
+      "-1：交付的演示文稿文件名未保持为\"区域协同汇报.pptx\"，改用其他名称",
+      "-3：第8页6列8行表格的文字内容被改动（表头依次为Pipeline、Sector、Scope、Stage、Q2 action、Value band；数据行依次为HarborLink、AeroPulse、GreenCart、AtlasWorks、NovaCare、BlueGrid、NorthBay共七行，含\"Retail & consumer\"\"Ocean + customs\"\"Proposal\"\"Validate lane cost\"\"Medium\"等对应内容）",
+      "-3：第8页表格的版式被改动（位于左1.65cm、上4.37cm，宽24.0cm、高12.57cm，8行行高均为1.57cm，6列列宽依次为3.68、3.94、5.08、3.17、5.59、2.54cm；表头行单元格填充184669、数据行单元格填充10304E与123758隔行交替，表头文字为Aptos 8.69磅加粗、颜色F4F9FB且居中）",
+      "-3：第8页主标题\"Strategic Pipeline Status Update\"的内容或格式被改动（位于左1.4cm、上1.47cm，Aptos 26磅、加粗、颜色F4F9FB）",
+      "-3：第8页辅助文字的内容或格式被改动（左上角栏目序号\"07\"位于左1.4cm、上0.86cm，Aptos 12磅加粗、颜色F6B743；副标题\"Q1 opportunity status is organized by sector, scope, stage and Q2 action.\"位于左1.42cm、上2.62cm，Aptos 12磅、颜色B2C8D4；表格下方说明文字\"Pipeline view: opportunities, next actions and priority bands.\"位于左1.78cm、上17.2cm，Aptos 10磅、颜色B2C8D4；页脚\"Regional Operating Review  |  FY2026 Q1\"与右下角页码\"08/10\"为Aptos 8磅、颜色7D96A6，页码右对齐置于30.99cm处）",
+      "-1：第8页装饰元素被改动或删除（深色背景矩形081226、满版背景图片、左上青色圆00C2CC、右上紫色圆7A6BFF、右下橙色圆F6B743、标题下方5.08cm青色短线00C2CC、底部30.73cm横线2C5970）",
+      "-3：演示文稿的页序或其余页面被改动（总页数不再为10页，标题为\"Strategic Pipeline Status Update\"的这一页被移动、复制、删除或拆分，或第1页封面\"REGIONAL COORDINATION／Q1 2026 Operating Review\"、第2页\"Financial Snapshot\"、第3页\"Performance Scorecard\"、第4页\"Diagnosis: Progress\"、第5页\"Diagnosis: Roadblocks\"、第6页\"Actions and Next Steps\"、第7页\"Leadership Alignment Requests\"、第9页\"Agreements and Request Table\"、第10页\"Rolling Forecast\"的内容或版式被改动）",
+      "-1：幻灯片页面尺寸被改动（33.87cm×19.05cm，16:9宽屏）",
+      "-3：被链接的工作簿CRM_pipeline_restyled_reordered.xlsx的内容、文件名或存放位置被改动（\"Strategic Pipeline\"\"Lead Development\"\"Client Portfolio\"三张工作表依次为160行7列、220行24列、480行43列，各表第1行为标题行、第2行为记录数说明行、第3行为字段表头行）",
+      "-1：交付目录中残留与任务无关的中间产物（脚本、截图、日志、说明文档、Office临时锁文件等）"
     ]
   }
 }

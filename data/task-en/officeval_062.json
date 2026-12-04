@@ -1,6 +1,6 @@
 {
   "id": "officeval_062",
-  "instruction": "Add basic shapes like the ones shown in the image to all title bars in the PPT. Then add a new slide as an ending slide, with the text “Thank You for Watching” in blue and bold (centered, with the font set to SimSun), and insert the two videos I sent you below “Thank You for Watching,” with the two videos laid out side by side.",
+  "instruction": "Add basic shapes like the ones shown in the image to all title bars in the PPT. Then add a new slide as an ending slide, with the text “谢谢观看” in blue and bold (centered, with the font set to SimSun), and insert the two videos I sent you below “谢谢观看”, with the two videos laid out side by side.",
   "operation_intent": "Beautify",
   "domain": "Business Operations",
   "human_labor_time": 120,

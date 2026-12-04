@@ -1,6 +1,6 @@
 {
   "id": "officeval_086",
-  "instruction": "The data is in the spreadsheet. I need a Pie of Pie chart: the pie on the left should show “Personnel Compensation,” “Materials,” and “Other,” while the pie on the right should show the proportions of “Transportation,” “Accommodation,” and “Dining” within “Other,” like the type shown in the image. Create it in Sheet2 of the original workbook, and make it editable.",
+  "instruction": "The data is in the spreadsheet. I need a Pie of Pie chart: the pie on the left should show “一级产品” (Level-1 Products), “二级产品” (Level-2 Products), and “三级产品” (Level-3 Products), while the pie on the right should show the proportions of “合格品” (Qualified Products), “优等品” (Superior Products), and “残次品” (Defective Products) within “一级产品” (Level-1 Products), like the type shown in the image. Create it in Sheet2 of the original workbook, and make it editable.",
   "operation_intent": "Other",
   "domain": "Financial Data",
   "human_labor_time": 65,

@@ -105,8 +105,6 @@ SIZE_LIMIT_BYTES = 18 * 1024 * 1024
 THEME_FONT_EXPECT = "Microsoft YaHei"
 MASTER_COUNT = 2
 LAYOUT_COUNT = 3
-# The released deck has a valid core-properties part with no title, subject or creator.
-CORE_METADATA_EXPECT = ("", "", "")
 NOTE_PREFIX = "课堂备注："
 NOTE_LEN_RANGE = (40, 90)
 BANNED_WORDS = ("同步", "双转盘", "示例", "demo", "水印", "模板", "参考图")
@@ -1396,16 +1394,13 @@ def _evaluate_impl(file_path, result):
         results.append(("−1：第10页的对象被加了单击跳转的超链接"
                         if bad else "−0：第10页的对象被加了单击跳转的超链接"))
 
-        # 45 −1 文档属性（标题、主题、作者）不得被清空或改错
+        # 45 −1 文档属性部件必须存在且格式合法；标题/主题/作者内容不限
+        #     （发布源文件这三项为空，保留为空或沿用原值均可）
         core = _xml(z, "docProps/core.xml")
         core_ok = core is not None and core.tag == "{%s}coreProperties" % NS["cp"]
-        fields = ("title", "subject", "creator")
-        bad = not core_ok or tuple(
-            (core.findtext("dc:" + field, default="", namespaces=NS) or "").strip()
-            for field in fields
-        ) != CORE_METADATA_EXPECT
-        results.append(("−1：文档属性里的标题、主题或作者被清空或改错了"
-                        if bad else "−0：文档属性里的标题、主题或作者被清空或改错了"))
+        bad = not core_ok
+        results.append(("−1：文档属性部件缺失或格式非法"
+                        if bad else "−0：文档属性部件缺失或格式非法"))
 
 
 

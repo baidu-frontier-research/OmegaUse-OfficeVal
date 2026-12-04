@@ -452,17 +452,53 @@ def check_dim2(doc):
     R.append((1, '首部醒目答题卡标题(单行、字号明显大于正文)', hit,
               f'标题="{title_txt[:24]}",字号={title_size}pt'))
 
-    # ---- 3. 考生信息区结构 (+1) ----
-    # 细则：至少含"姓名""学号"(或班级)两项填写位，两行小型表格或横线。
+    # ---- 3. 考生信息区结构与紧凑尺寸 (+1) ----
+    # 细则：至少含"姓名""学号"(或班级)两项填写位，采用两行左右的小型表格或横线形式，
+    # 不可做成占满整页宽的大表格（超过页宽 1/6 视为过宽不达标），且行高可书写(≥0.8cm)。
     has_name = '姓名' in ns
     has_id = ('学号' in ns) or ('班级' in ns)
-    info_tbl = doc.tables_containing('姓名') or doc.tables_containing('学号')
-    hit = has_name and has_id and bool(info_tbl or ('姓名' in ns and '学号' in ns))
-    R.append((1, '考生信息区(至少姓名+学号/班级两项填写位)', hit,
-              f'姓名={has_name},学号/班级={has_id},信息表格={len(info_tbl)}'))
+    info_shape = positioned_shape('姓名') or positioned_shape('学号')
+    info_tbls_both = [t for t in doc.tables
+                      if '姓名' in t['text_ns'] and ('学号' in t['text_ns'] or '班级' in t['text_ns'])]
+
+    def _info_row_heights(t):
+        hs = []
+        for tr in t['el'].findall(f'{WNS}tr'):
+            trPr = tr.find(f'{WNS}trPr')
+            h = trPr.find(f'{WNS}trHeight') if trPr is not None else None
+            hs.append(dxa_to_cm(int(h.get(f'{WNS}val'))) if (h is not None and h.get(f'{WNS}val')) else 0.0)
+        return hs
+
+    hit = False
+    detail = f'姓名={has_name},学号/班级={has_id}'
+    if has_name and has_id:
+        if info_tbls_both:
+            compact_boxes = [t for t in info_tbls_both
+                             if frac(dxa_to_cm(sum(t['colws']))) is not None
+                             and frac(dxa_to_cm(sum(t['colws']))) < 0.50]
+            info_box = max(compact_boxes, key=lambda t: t['nrow']) if compact_boxes else info_tbls_both[0]
+            wf = frac(dxa_to_cm(sum(info_box['colws'])))
+            rhs = [h for h in _info_row_heights(info_box) if h > 0]
+            med_rh = sorted(rhs)[len(rhs) // 2] if rhs else 0.0
+            w_ok = in_range(wf, 0.08, 1.0 / 6.0 + 0.002)
+            h_ok = med_rh >= 0.8
+            hit = w_ok and h_ok and info_box['nrow'] >= 2
+            detail = (f'信息表占页宽={None if wf is None else round(wf, 3)}(要求≤1/6且≥0.08),'
+                      f'行数={info_box["nrow"]},中位行高≈{round(med_rh, 2)}cm(要求≥0.8可书写)')
+        elif info_shape is not None:
+            wf = frac(info_shape['w_cm'])
+            w_ok = in_range(wf, 0.08, 1.0 / 6.0 + 0.002)
+            h_ok = info_shape['h_cm'] is not None and info_shape['h_cm'] >= 1.6
+            hit = w_ok and h_ok
+            detail = f'信息文本框占页宽={None if wf is None else round(wf, 3)}(≤1/6),高={info_shape["h_cm"]}cm'
+        else:
+            # 非表格横线形式：正文段落含姓名+学号/班级且带下划线/横线
+            has_line = bool(re.search(r'(姓名|学号|班级)[^\n]{0,8}[_＿—\-]{2,}', doc.full_text_dd))
+            hit = has_line
+            detail = f'横线式考生信息区,含下划线={has_line}'
+    R.append((1, '考生信息区(至少姓名+学号/班级两项填写位,紧凑小型表格/横线且不超过页宽1/6)', hit, detail))
 
     # ---- 4. 考生信息区位置：左上角、标题正下方 (+3) ----
-    info_shape = positioned_shape('姓名') or positioned_shape('学号')
     info_tbls = doc.tables_containing('姓名') or doc.tables_containing('学号')
     hit = False
     detail = '未找到考生信息区'
@@ -478,36 +514,6 @@ def check_dim2(doc):
         hit = t['page'] == 1 and near_top
         detail = f'信息表格页={t["page"]},文档顶层序号={t["top_idx"]}(要求页1靠前)'
     R.append((3, '考生信息区位于页面左上角、标题正下方', hit, detail))
-
-    # ---- 5b. 考生信息区大小合规：紧凑框 + 可书写行高 (+1) ----
-    # 细则收紧：信息区须为紧凑填写框(占页宽约0.08-0.35)，每个填写行高≥0.8cm(能写下)，
-    # 而非塞进整页宽的大包裹表格、或行高被压到0.6cm以下的窄条。
-    # 好卡信息表 5.0cm(占0.12)、行高0.9cm；bad 卡真正信息表行高仅0.62cm -> 不达标。
-    def _info_row_heights(t):
-        hs = []
-        for tr in t['el'].findall(f'{WNS}tr'):
-            trPr = tr.find(f'{WNS}trPr')
-            h = trPr.find(f'{WNS}trHeight') if trPr is not None else None
-            hs.append(dxa_to_cm(int(h.get(f'{WNS}val'))) if (h is not None and h.get(f'{WNS}val')) else 0.0)
-        return hs
-    info_boxes = [t for t in doc.tables
-                  if ('姓名' in t['text_ns'] and ('学号' in t['text_ns'] or '班级' in t['text_ns']))
-                  and frac(dxa_to_cm(sum(t['colws']))) is not None
-                  and frac(dxa_to_cm(sum(t['colws']))) < 0.50]
-    # 取行数最多者为真正的信息填写表（排除单行大包裹）
-    info_box = max(info_boxes, key=lambda t: t['nrow']) if info_boxes else None
-    hit = False
-    detail = '未找到紧凑的考生信息填写表'
-    if info_box is not None:
-        wf = frac(dxa_to_cm(sum(info_box['colws'])))
-        rhs = [h for h in _info_row_heights(info_box) if h > 0]
-        med_rh = sorted(rhs)[len(rhs) // 2] if rhs else 0.0
-        w_ok = in_range(wf, 0.08, 0.16)
-        h_ok = med_rh >= 0.8
-        hit = w_ok and h_ok and info_box['nrow'] >= 2
-        detail = (f'信息表占页宽={None if wf is None else round(wf,3)}(0.08-0.16),'
-                  f'行数={info_box["nrow"]},中位行高≈{round(med_rh,2)}cm(要求≥0.8可书写)')
-    R.append((1, '考生信息区大小合规:紧凑填写框(占页宽0.08-0.16)、行高≥0.8cm可书写', hit, detail))
 
     # ---- 5. 考号填涂区结构：7-10列 [0]-[9] 纵向涂卡矩阵 (+5) ----
     # 每列自上而下 [0]..[9]。以去重文本中 [0]..[9] 各出现次数的最小值近似"列数"。
